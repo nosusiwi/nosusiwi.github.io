@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pelita Presenter — aplikasi presenter ibadah gratis</title>
+<meta name="description" content="Aplikasi presenter ibadah gratis untuk gereja: lirik, Alkitab, warta, dan video tampil rapi di proyektor. Remote dari HP, layar panggung dengan akor, jalan tanpa internet. Windows 10/11.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nosusiwi.github.io/pelita/">
+<meta property="og:title" content="Pelita Presenter — gratis untuk semua gereja">
+<meta property="og:description" content="Lirik, ayat, dan warta tampil rapi di layar ibadah. Remote dari HP, layar panggung dengan akor, jalan tanpa internet.">
+<meta property="og:image" content="https://nosusiwi.github.io/pelita/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1730">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/logo-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@1,500&display=swap">
+<style>
+html{scroll-behavior:smooth}
+body{margin:0}
+/* Tata letak: satu kolom lebar dengan pita-pita berwarna; hero berpasangan teks | layar proyektor + HP.
+   Satu tampilan gelap (warna merek Pelita: biru malam + nyala emas), disengaja untuk kedua tema. */
+:root{
+  --night:#0d1730; --navy:#14213d; --panel:#1a2a4d; --line:#2b3c63;
+  --flame:#ffb703; --amber:#e09f3e; --cream:#fff3c4; --ink:#eef2fa; --mute:#a7b3cc;
+  --display:"Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,sans-serif;
+  --body:"Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,sans-serif;
+  --verse:"Lora",Georgia,"Times New Roman",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+img,video{max-width:100%;height:auto}
+body{background:var(--night);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;margin:0}
+p{margin:0}
+:focus-visible{outline:3px solid var(--flame);outline-offset:3px;border-radius:6px}
+
+/* atas */
+.top{padding-block:22px}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;text-decoration:none}
+.brand svg{width:40px;height:40px;flex:none}
+.top nav{margin-left:auto;display:flex;gap:22px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.top nav a{text-decoration:none}.top nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:40px 80px;
+  background:radial-gradient(900px 520px at 18% 10%,rgba(255,183,3,.16),transparent 60%),radial-gradient(700px 500px at 90% 60%,rgba(70,110,200,.18),transparent 65%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--flame)}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--flame);box-shadow:0 0 12px var(--flame)}
+.hero h1{font-size:clamp(38px,5.4vw,64px);font-weight:800;letter-spacing:-.02em;margin-top:16px}
+.hero h1 em{font-style:normal;color:var(--flame)}
+.lead{margin-top:20px;font-size:19px;color:var(--mute);max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--flame);color:#1b1300;box-shadow:0 10px 30px -10px rgba(255,183,3,.7)}
+.btn.primary:hover{background:#ffc93d}
+.btn.ghost{border-color:var(--line);color:var(--ink);background:rgba(255,255,255,.03)}
+.btn svg{width:20px;height:20px;flex:none}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14px;color:var(--mute)}
+.facts span{display:inline-flex;align-items:center;gap:6px}
+.facts span::before{content:"✓";color:var(--flame);font-weight:800}
+
+.stage{position:relative;min-width:0}
+.screen{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 80px -30px rgba(0,0,0,.8);background:#000}
+.screen img{display:block;width:100%;height:auto}
+.screen-cap{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:10px;letter-spacing:.04em}
+.phone{position:absolute;right:-26px;bottom:-96px;width:26%;max-width:170px;border-radius:26px;padding:7px;background:#06090f;border:1px solid #3a4258;box-shadow:0 30px 60px -20px rgba(0,0,0,.9)}
+.phone img{display:block;width:100%;border-radius:20px}
+
+/* video */
+.band{padding-block:84px}
+.band.alt{background:var(--navy)}
+.sec-head{max-width:760px}
+.sec-head h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;letter-spacing:-.01em}
+.sec-head p{margin-top:14px;color:var(--mute);font-size:18px}
+.video{margin-top:36px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;max-width:100%}
+.video video{display:block;width:100%;height:100%}
+.vnote{margin-top:12px;font-size:14px;color:var(--mute)}
+
+/* fitur */
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:40px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.feat figure{margin:0;background:#070b16;border-bottom:1px solid var(--line);aspect-ratio:16/9;overflow:hidden}
+.feat figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.feat .tx{padding:22px 24px 26px}
+.feat h3{font-size:21px;font-weight:700}
+.feat p{margin-top:8px;color:var(--mute);font-size:16px}
+.kbd{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:#0c1428;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--cream)}
+.more{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.chip{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:15px;font-weight:500}
+
+/* langkah */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:40px;counter-reset:s;list-style:none;padding:0}
+.steps li{position:relative;padding:26px 22px 24px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid var(--line);min-width:0}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--flame);color:#1b1300;font-weight:800;font-size:18px;margin-bottom:16px}
+.steps h3{font-size:18px}
+.steps p{margin-top:6px;color:var(--mute);font-size:15px}
+.req{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.req div{padding:18px 20px;border-radius:14px;border:1px dashed var(--line);font-size:15px;color:var(--mute);min-width:0}
+.req b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+
+/* tanya jawab */
+.faq{margin-top:34px;display:grid;gap:12px;max-width:860px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:0 22px}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:700;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--flame);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding-bottom:20px;color:var(--mute);font-size:16px}
+
+/* penutup */
+.final{text-align:center;padding-block:96px;background:radial-gradient(600px 300px at 50% 0%,rgba(255,183,3,.18),transparent 70%)}
+.final h2{font-size:clamp(30px,4.2vw,48px);font-weight:800}
+.final .cta{justify-content:center}
+.share{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.linkbox{display:inline-flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border:1px solid var(--line);border-radius:12px;font-weight:600;max-width:100%}
+.linkbox span{overflow-wrap:anywhere}
+.contact{margin-top:26px;color:var(--mute);font-size:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.mail{color:var(--ink);font-weight:700;user-select:all;overflow-wrap:anywhere}
+.copy{font:inherit;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--cream);cursor:pointer}
+.vnote a{color:var(--cream)}
+footer a{color:var(--cream)}
+.verse{margin:44px auto 0;max-width:36em;font-family:var(--verse);font-style:italic;font-size:21px;color:var(--cream)}
+.verse small{display:block;margin-top:8px;font-family:var(--body);font-style:normal;font-size:14px;color:var(--mute);letter-spacing:.05em}
+footer{border-top:1px solid var(--line);padding-block:26px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:40px}
+  .phone{right:4px;bottom:-48px;width:26%}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .req{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .feats{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .top nav{display:none}
+  .band{padding-block:60px}
+  body{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover{transform:none}}
+</style>
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#unduh"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#14213d"/><path d="M32 7c7 9.5 11 15 11 22a11 11 0 0 1-22 0c0-7 4-12.5 11-22z" fill="#ffb703"/><path d="M32 18.5c3.4 5 5.4 8.3 5.4 11.6a5.4 5.4 0 0 1-10.8 0c0-3.3 2-6.6 5.4-11.6z" fill="#fff3c4"/><path d="M9 41h46c0 8.5-10 14.5-23 14.5S9 49.5 9 41z" fill="#e09f3e"/><rect x="25" y="38" width="14" height="4.5" rx="1.5" fill="#9c6644"/></svg>Pelita Presenter</a>
+  <nav aria-label="Bagian halaman"><a href="#video">Video</a><a href="#fitur">Fitur</a><a href="#mulai">Cara mulai</a><a href="#tanya">Tanya jawab</a></nav>
+</div></header>
+
+<section class="hero" id="unduh"><div class="wrap">
+  <div>
+    <span class="eyebrow">Gratis untuk semua gereja</span>
+    <h1>Lirik, ayat, dan warta tampil rapi di layar ibadah. <em>Tanpa biaya.</em></h1>
+    <p class="lead">Pelita Presenter adalah aplikasi presenter ibadah untuk Windows. Operator cukup satu laptop, pemimpin pujian bisa mengendalikan dari HP, dan pemusik melihat akor di layar panggung.</p>
+    <div class="cta">
+      <a class="btn primary" href="unduh/PelitaPresenter-Portable.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Unduh gratis untuk Windows</a>
+      <a class="btn ghost" href="#video">Tonton video 1 menit</a>
+    </div>
+    <div class="facts"><span>Versi 1.5.7</span><span>Windows 10 / 11</span><span>±10 MB, tanpa instal</span><span>Jalan tanpa internet</span></div>
+  </div>
+  <div class="stage">
+    <div class="screen"><img src="img/proyektor.jpg" width="1400" height="787" alt="Layar proyektor menampilkan lirik lagu di atas latar biru"></div>
+    <div class="screen-cap"><span>LAYAR PROYEKTOR + REMOTE HP</span></div>
+    <div class="phone"><img src="img/hp.jpg" width="480" height="902" alt="Remote Pelita di HP dengan tombol sebelumnya dan berikutnya serta daftar slide"></div>
+  </div>
+</div></section>
+
+<section class="band" id="video"><div class="wrap">
+  <div class="sec-head"><h2>Kenali Pelita dalam satu menit</h2><p>Semua yang tampil di video adalah tampilan asli aplikasi.</p></div>
+  <div class="video"><video controls preload="metadata" playsinline poster="img/operator.jpg" src="video/pelita-perkenalan-16x9.mp4"></video></div>
+  <p class="vnote">Unduh videonya untuk dibagikan: <a href="video/pelita-perkenalan-16x9.mp4" download>mendatar 16:9</a> (YouTube, grup) · <a href="video/pelita-perkenalan-9x16.mp4" download>tegak 9:16</a> (Reels, TikTok, Status WhatsApp).</p>
+</div></section>
+
+<section class="band alt" id="fitur"><div class="wrap">
+  <div class="sec-head"><h2>Dibuat untuk alur ibadah Minggu</h2><p>Dari persiapan Sabtu malam sampai berkat penutup, semua dikerjakan dari satu layar operator.</p></div>
+  <div class="feats">
+    <article class="feat"><figure><img src="img/operator.jpg" alt="Layar operator Pelita dengan jadwal, kartu slide, dan pratinjau LIVE" loading="lazy"></figure><div class="tx"><h3>Satu layar untuk seluruh ibadah</h3><p>Jadwal di kiri, kartu slide di tengah, pratinjau LIVE dan slide berikutnya di kanan. Klik kartu, langsung tayang.</p></div></article>
+    <article class="feat"><figure><img src="img/alkitab.jpg" alt="Jendela Alkitab: rujukan Yohanes 3:16-17 dan pratinjau slide" loading="lazy"></figure><div class="tx"><h3>Alkitab: ketik, Enter, tayang</h3><p>Ketik <span class="kbd">Yoh 3:16-18</span> atau <span class="kbd">Mzm 23</span>. Ayat dipecah otomatis menjadi slide. Teks Alkitab diimpor dari file yang boleh dipakai gereja Anda.</p></div></article>
+    <article class="feat"><figure><img src="img/tata.jpg" alt="Pemeriksaan tata ibadah sebelum dijadikan jadwal" loading="lazy"></figure><div class="tx"><h3>Tata ibadah jadi jadwal</h3><p>Tempel tata ibadah dari Warta Jemaat atau pilih file .docx. Nyanyian KJ, PKJ, NKB dicocokkan dengan pustaka, bacaan diambil dari Alkitab.</p></div></article>
+    <article class="feat"><figure><img src="img/panggung.jpg" alt="Layar panggung dengan akor gitar di atas lirik" loading="lazy"></figure><div class="tx"><h3>Layar panggung dengan akor</h3><p>Pemusik dan pemimpin pujian melihat slide berikutnya, jam, dan akor <span class="kbd">[G]</span> yang bisa ditranspose. Jemaat tidak melihat akor.</p></div></article>
+    <article class="feat"><figure><img src="img/natal.jpg" alt="Lirik di atas latar merah keemasan bertema Natal" loading="lazy"></figure><div class="tx"><h3>Latar sekali klik</h3><p>Puluhan latar musim gerejawi siap pakai, termasuk video bergerak untuk Natal dan Paskah. Bisa juga impor gambar atau video sendiri.</p></div></article>
+    <article class="feat"><figure><img src="img/ayat.jpg" alt="Ayat Alkitab tampil besar di layar proyektor" loading="lazy"></figure><div class="tx"><h3>Mudah dibaca dari bangku belakang</h3><p>Huruf menyesuaikan panjang teks secara otomatis, dengan bayangan dan jarak baris yang jelas. Tersedia animasi pindah slide.</p></div></article>
+  </div>
+  <div class="more">
+    <span class="chip">PowerPoint & desain Canva</span><span class="chip">Video dengan titik jeda</span><span class="chip">Remote dari HP</span><span class="chip">Pesan ke HP pemimpin pujian</span><span class="chip">Hitung mundur & jam</span><span class="chip">Urungkan (Ctrl+Z)</span><span class="chip">PC cadangan otomatis</span><span class="chip">Siaran OBS</span><span class="chip">Bahasa Indonesia & English</span>
+  </div>
+</div></section>
+
+<section class="band" id="mulai"><div class="wrap">
+  <div class="sec-head"><h2>Siap dipakai dalam 5 menit</h2><p>Tidak perlu instalasi atau akun. Semua data tersimpan di laptop gereja sendiri.</p></div>
+  <ol class="steps">
+    <li><h3>Unduh</h3><p>Klik tombol unduh, simpan <span class="kbd">PelitaPresenter-Portable.zip</span>.</p></li>
+    <li><h3>Ekstrak</h3><p>Klik kanan file zip, pilih <b>Extract All</b>, misalnya ke folder Dokumen.</p></li>
+    <li><h3>Jalankan</h3><p>Buka folder <b>Pelita</b>, klik dua kali <span class="kbd">Jalankan Pelita.bat</span>.</p></li>
+    <li><h3>Sambungkan</h3><p>Colok kabel proyektor, klik <b>🖥 Proyektor</b>. Pindai kode QR untuk remote HP.</p></li>
+  </ol>
+  <div class="req">
+    <div><b>Laptop</b>Windows 10 atau 11, RAM 4 GB, layar 1366×768 ke atas.</div>
+    <div><b>Remote HP (opsional)</b>Android atau iPhone di Wi-Fi yang sama, lewat browser.</div>
+    <div><b>PowerPoint (opsional)</b>Untuk menayangkan file .pptx dengan animasi aslinya.</div>
+  </div>
+</div></section>
+
+<section class="band alt" id="tanya"><div class="wrap">
+  <div class="sec-head"><h2>Tanya jawab</h2></div>
+  <div class="faq">
+    <details><summary>Benarkah gratis selamanya?</summary><p>Ya. Semua fitur bisa dipakai tanpa batas waktu, tanpa tanda air, dan tanpa batas jumlah PC. Pelita adalah pelayanan pribadi yang didukung donasi sukarela lewat menu ❤ Dukung di dalam aplikasi.</p></details>
+    <details><summary>Apakah butuh internet saat ibadah?</summary><p>Tidak. Pelita berjalan sepenuhnya di laptop. Remote HP cukup terhubung ke Wi-Fi atau hotspot yang sama, tanpa kuota internet.</p></details>
+    <details><summary>Apakah lirik KJ, PKJ, NKB dan Alkitab sudah ada di dalamnya?</summary><p>Belum. Lirik nyanyian jemaat dan terjemahan Alkitab dilindungi hak cipta penerbitnya, jadi setiap gereja mengisi sendiri sesuai izin yang dimiliki. Pelita membantu impor dari Word, teks, PowerPoint, PDF, OpenLP, ChordPro, dan file Alkitab (Zefania, OSIS, JSON).</p></details>
+    <details><summary>Bisa dipakai di Mac?</summary><p>Paket unduhan ini untuk Windows. Remote dan layar panggung bisa dibuka dari perangkat apa pun yang punya browser, termasuk iPad dan Mac.</p></details>
+    <details><summary>Bagaimana kalau laptop operator mati di tengah ibadah?</summary><p>Siapkan laptop kedua sebagai PC cadangan. Ia terus menyalin lagu, jadwal, dan slide yang sedang tayang. Bila laptop utama mati, klik Ambil alih dan lanjutkan dari slide yang sama.</p></details>
+    <details><summary>Boleh dibagikan ke gereja lain?</summary><p>Boleh dan dianjurkan, selama dibagikan utuh dan gratis. Pelita tidak boleh dijual atau diganti namanya.</p></details>
+    <details><summary>Ke mana bertanya kalau ada kendala?</summary><p>Baca dulu Panduan di dalam aplikasi (tombol ❓ Panduan). Bila masih bingung, kirim email ke nosusiwi@gmail.com dengan menyebutkan versi Pelita dan tangkapan layar masalahnya.</p></details>
+  </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>Siapkan ibadah Minggu ini dengan Pelita</h2>
+  <div class="cta"><a class="btn primary" href="unduh/PelitaPresenter-Portable.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Unduh gratis · versi 1.5.7</a></div>
+  <div class="share">
+    <a class="btn ghost" href="https://wa.me/?text=%F0%9F%95%AF%EF%B8%8F%20Pelita%20Presenter%20%E2%80%94%20aplikasi%20presenter%20ibadah%20gratis%20untuk%20gereja.%20Unduh%3A%20https%3A%2F%2Fnosusiwi.github.io%2Fpelita%2F" target="_blank" rel="noopener">Bagikan lewat WhatsApp</a>
+    <span class="linkbox"><span id="linkTxt">nosusiwi.github.io/pelita</span><button id="copyLink" class="copy" type="button">Salin link</button></span>
+  </div>
+  <p class="contact">Pertanyaan atau butuh bantuan pemasangan? Kirim email ke <span id="mailTxt" class="mail">nosusiwi@gmail.com</span> <button id="copyMail" class="copy" type="button">Salin</button></p>
+  <p class="verse">“Firman-Mu itu pelita bagi kakiku dan terang bagi jalanku.”<small>MAZMUR 119:105</small></p>
+</div></section>
+
+<footer><div class="wrap"><span>Pelita Presenter · dibuat oleh <b>Nosusiwi</b></span><span>File unduhan ±10 MB · <a href="versi.json">info versi</a> · <a href="../">Portal Mapping GKI</a></span></div></footer>
+<script>
+(function(){
+  function copy(btn,text,el){var done=function(){var o=btn.textContent;btn.textContent='Tersalin';setTimeout(function(){btn.textContent=o},1600)};
+    function sel(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Tekan Ctrl+C'}
+    try{navigator.clipboard.writeText(text).then(done,sel)}catch(e){sel()}}
+  var m=document.getElementById('copyMail');if(m)m.addEventListener('click',function(){copy(m,'nosusiwi@gmail.com',document.getElementById('mailTxt'))});
+  var l=document.getElementById('copyLink');if(l)l.addEventListener('click',function(){copy(l,location.href.split('#')[0],document.getElementById('linkTxt'))});
+})();
+</script>
+
+</body>
+</html>
