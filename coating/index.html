@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal simulasi powder coating</title>
+<meta name="claude:search" content="Portal tim untuk simulasi coverage powder coating dengan beranda, simulator, optimasi, pustaka setelan bersama dan panduan. Simulator interaktif coverage powder coating: atur jarak dan susunan gun (vertikal, horizontal, kombinasi), langkah dan kecepatan reciprocator, kecepatan conveyor, serta jarak gun ke benda. Animasi menampilkan gun bergerak dan peta ketebalan film (DFT) terbentuk pada benda, lengkap dengan statistik keseragaman, diagnosis setelan, dan optimasi otomatis. Anggota tim dapat menyimpan dan memuat setelan per produk. Mirip alat flightpath optimization untuk lini coating.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a coating line engineer, precise and dense
+   IDEA a weather chart for paint: DFT drawn like a temperature field over the part
+   PICTURE the booth front view, guns sweeping, part filling with a thickness heatmap
+   COLOUR navy ground, weather scale blue→teal→green→yellow→red, yellow accent
+   TYPE Red Hat Display 800 + Red Hat Text
+   LAYOUT laptop: animation+results left, controls right; phone: title, animation, sticky KPIs, controls */
+:root{color-scheme:dark;--bg:#0b1433;--pan:#111c45;--pan2:#16235a;--ln:#2a3a7a;--ink:#e9edff;--mut:#a9b3dc;--acc:#f7e463;--ok:#6fd3a0;--wr:#f7c948;--bd:#ff6b57}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pan2);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:#14183a;border-color:var(--acc);font-weight:700}
+.nw{white-space:nowrap}.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.nav{position:sticky;top:0;z-index:20;background:#081029;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:6px 18px;padding:0 max(4vw,16px);flex-wrap:wrap}
+.nav .brand{font:800 18px "Red Hat Display",sans-serif;display:flex;gap:10px;align-items:center;padding:10px 0;white-space:nowrap}
+.nav .brand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#3b4fd8,#4fc1c6 45%,#f7e463 75%,#e8452c)}
+.nav .scroll{display:flex;gap:2px;flex:1;overflow-x:auto}
+.nav a{flex:none;color:var(--mut);text-decoration:none;padding:0 12px;min-height:48px;display:flex;align-items:center;border-bottom:3px solid transparent;font-weight:500}
+.nav a:hover{color:var(--ink)}.nav a[aria-current]{color:var(--ink);border-color:var(--acc)}
+.view{display:none}.view.on{display:block}
+@media(max-width:600px){.nav{position:static;gap:0}.nav .scroll{flex-basis:100%;margin-inline:-8px}.nav .brand{padding-bottom:0}}
+a{color:var(--acc)}
+.hero{display:grid;gap:28px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,4.6vw,54px);text-wrap:balance}
+.hero p{color:var(--mut);font-size:17px;max-width:56ch}
+.hfig{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#0a1230;border:1px solid var(--ln)}
+.hfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));margin-top:8px}
+.tile{display:block;text-decoration:none;color:var(--ink);background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.tile:hover{border-color:var(--acc)}.tile b{font:800 20px "Red Hat Display",sans-serif;display:block;margin-bottom:4px}.tile span{color:var(--mut);font-size:15px}
+.recent{list-style:none;margin:0;padding:0}.recent li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
+.recent li span:last-child{white-space:nowrap;color:var(--acc);font-weight:700}
+</style>
+<nav class="nav" aria-label="Menu portal"><div class="brand"><i></i>Powder Coating Lab</div><div class="scroll" id="nav"><a href="#beranda">Beranda</a><a href="#simulasi">Simulasi</a><a href="#optimasi">Optimasi</a><a href="#pustaka">Pustaka setelan</a><a href="#panduan">Panduan</a></div></nav>
+
+<div class="view" id="v-beranda">
+<section class="band"><div class="wrap hero">
+ <div><h1>Portal simulasi coverage powder coating</h1>
+ <p>Satu tempat bagi tim untuk mencoba setelan gun, reciprocator dan conveyor sebelum mencobanya di lini. Simpan setelan yang terbukti per produk agar semua shift memakai angka yang sama.</p>
+ <div class="pre"><a class="tile" style="padding:12px 18px;background:var(--acc);color:#14183a;border-color:var(--acc)" href="#simulasi"><b style="font-size:17px;margin:0">Buka simulator</b></a><a class="tile" style="padding:12px 18px" href="#pustaka"><b style="font-size:17px;margin:0">Lihat pustaka setelan</b></a></div></div>
+ <div class="hfig"><canvas id="hc" aria-label="Contoh peta ketebalan film hasil simulasi"></canvas></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="tiles">
+  <a class="tile" href="#simulasi"><b>Simulasi</b><span>Animasi gun dan peta DFT langsung berubah saat parameter digeser.</span></a>
+  <a class="tile" href="#optimasi"><b>Optimasi</b><span>Mencari kecepatan gun, langkah, jarak dan debit terbaik untuk target DFT.</span></a>
+  <a class="tile" href="#pustaka"><b>Pustaka setelan</b><span>Setelan bersama per produk dan lini, bisa dimuat siapa saja.</span></a>
+  <a class="tile" href="#panduan"><b>Panduan</b><span>Aturan praktis, cara kalibrasi, dan cara memakai portal.</span></a>
+ </div>
+ <div class="two" style="margin-top:28px">
+  <div><h2>Setelan terbaru</h2><ul class="recent" id="rec"><li class="mut">Memuat pustaka…</li></ul></div>
+  <div><h2>Cara berbagi portal</h2><ol class="mut" style="margin:0;padding-left:20px"><li>Kirim alamat <b>nosusiwi.github.io/coating</b> ke rekan lewat WhatsApp atau email; bisa dibuka di HP maupun laptop tanpa login.</li><li>Gunakan <b>Salin ringkasan</b> di halaman Simulasi untuk mengirim setelan ke grup.</li><li>Setelan yang disimpan di Pustaka tersimpan di browser masing-masing perangkat.</li></ol></div>
+ </div>
+</div></section>
+</div>
+
+<div class="view" id="v-simulasi">
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,46px);text-wrap:balance}
+.top p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<header class="band" style="padding-bottom:12px"><p id="loaded" class="mut" style="margin:0 0 8px;display:none"></p><div class="wrap top">
+ <div><h1>Simulator coverage powder coating</h1>
+ <p>Atur gun, reciprocator dan conveyor. Animasi menunjukkan lintasan semprot dan ketebalan film (DFT) yang terbentuk; panel kanan menghitung keseragaman dan setelan optimal.</p></div>
+ <div class="pre" id="pre"><button data-p="v">Vertikal 4 gun</button><button data-p="h">Horizontal 3 gun</button><button data-p="c">Kombinasi 3×2</button><button data-p="r">Reset</button><button id="bcp">Salin ringkasan</button><a href="#pustaka" class="tile" style="padding:0 16px;min-height:44px;display:flex;align-items:center;border-radius:10px" id="bsv">Simpan ke pustaka</a></div>
+</div></header>
+
+<style>
+.main{display:grid;gap:20px;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.fig{position:relative;height:clamp(260px,42vw,440px);border-radius:12px;overflow:hidden;background:#0a1230}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.bar select{min-height:44px;border-radius:10px;background:var(--pan2);border:1px solid var(--ln);padding:0 10px}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mut)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6em,1fr));gap:8px;margin-top:14px}
+.kpi div{background:var(--pan2);border-radius:10px;padding:8px 12px}
+.kpi b{display:block;font:800 clamp(22px,2.6vw,30px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi .big b{color:var(--acc);font-size:clamp(28px,3.4vw,40px)}
+@media(max-width:600px){.kpi{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;grid-template-columns:repeat(3,minmax(0,1fr))}.kpi div:nth-child(n+4){display:none}.kpi b{font-size:20px}.kpi .big b{font-size:24px}}
+.leg{height:12px;border-radius:6px;margin-top:6px}
+.legl{position:relative;height:18px;font-size:13px;color:var(--mut)}
+.legl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.mapw{margin-top:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:600px){.mapw{grid-template-columns:minmax(0,1fr)}}
+.mapw h3{font-size:17px;margin-bottom:6px}
+.mapc{position:relative;width:100%;border-radius:8px;overflow:hidden;background:#0a1230}
+.mapc canvas{position:absolute;inset:0;width:100%;height:100%}
+.pf{position:relative;height:150px}.pf svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mut)}
+</style>
+<main class="band" style="padding-top:8px"><div class="wrap main">
+ <section>
+  <div class="fig"><canvas id="cv" aria-label="Animasi tampak depan booth: benda bergerak di conveyor, gun naik turun menyemprot"></canvas></div>
+  <div class="bar">
+   <button id="bp" class="pri" style="min-width:96px">Jeda</button><button id="br">Ulang</button>
+   <select id="sp" aria-label="Kecepatan animasi"><option value="1">×1 waktu nyata</option><option value="4">×4</option><option value="10" selected>×10</option><option value="25">×25</option></select>
+   <span class="clock" id="clk"></span>
+  </div>
+  <div class="kpi" id="kpi"></div>
+  <div class="leg" id="leg"></div><div class="legl" id="legl"></div>
+  <div class="mapw">
+   <div><h3>Peta DFT hasil akhir</h3><div class="mapc" id="mapc"><canvas id="mp"></canvas></div><p class="mut" style="font-size:13px;margin:6px 0 0">Tampak depan, conveyor bergerak ke kanan. Tepi 25 mm tidak dihitung.</p></div>
+   <div><h3>Profil ketebalan</h3><div class="pf"><svg id="pv"></svg></div><div class="pf"><svg id="ph"></svg></div></div>
+  </div>
+ </section>
+ <style>
+ fieldset{border:1px solid var(--ln);border-radius:12px;margin:0 0 12px;padding:10px 12px 4px}
+ legend{font:800 16px "Red Hat Display",sans-serif;padding:0 6px}
+ .c{margin-bottom:10px}
+ .c label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+ .c output{font-variant-numeric:tabular-nums;color:var(--acc);white-space:nowrap;font-weight:700}
+ input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+ .sel{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}
+ .sel select{min-height:44px;font-size:16px;border-radius:10px;background:var(--pan2);border:1px solid var(--ln);padding:0 8px;max-width:60%}
+ .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px;min-height:32px}
+ .chk input{width:20px;height:20px;accent-color:var(--acc)}
+ .dis{opacity:.4;pointer-events:none}
+ </style>
+ <aside class="card" id="ctl" aria-label="Parameter"></aside>
+</div></main>
+
+<style>
+.two{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:12px}
+.dg{list-style:none;margin:0;padding:0}
+.dg li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--ln)}
+.dg i{width:12px;height:12px;border-radius:50%;margin-top:6px}
+.dg b{display:block}
+.dg span{color:var(--mut);font-size:15px}
+.calc{font-size:15px}.calc div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--ln)}
+.calc div span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+</style>
+<section class="band" style="background:#0e1840"><div class="wrap two">
+ <div><h2 id="dgt">Diagnosis setelan</h2><ul class="dg" id="dg"></ul></div>
+ <div><h2>Kalkulasi kunci</h2><div class="calc" id="calc"></div></div>
+</div></section>
+
+</div>
+<div class="view" id="v-optimasi">
+<style>
+.opt{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:12px}
+.prog{height:8px;background:var(--pan2);border-radius:4px;overflow:hidden;margin:6px 0 12px}
+.prog div{height:100%;width:0;background:var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-weight:500;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+tr.best td{color:var(--acc)}
+td button{min-height:36px;padding:0 10px;font-size:14px}
+</style>
+<section class="band"><div class="wrap">
+ <h2>Optimasi otomatis</h2>
+ <p id="ocur" style="margin:0 0 8px"></p>
+ <p class="mut" style="margin:0 0 12px;max-width:75ch">Mencari kombinasi yang memaksimalkan luas permukaan dalam spesifikasi, lalu CoV terendah, lalu pemakaian powder terendah. Debit per gun dihitung agar rata-rata DFT tepat di target.</p>
+ <div class="opt" id="ov">
+  <label class="chk"><input type="checkbox" id="x_vg" checked> Kecepatan gun</label>
+  <label class="chk"><input type="checkbox" id="x_st" checked> Langkah</label>
+  <label class="chk"><input type="checkbox" id="x_d" checked> Jarak gun-benda</label>
+  <label class="chk"><input type="checkbox" id="x_dz"> Jarak antar gun</label>
+  <label class="chk"><input type="checkbox" id="x_vc"> Kecepatan conveyor (tidak dikunci)</label>
+  <button class="pri" id="ob">Jalankan optimasi</button>
+ </div>
+ <div class="prog"><div id="opg"></div></div>
+ <div class="scroll"><table><thead><tr><th>Setelan</th><th>Gun m/s</th><th>Langkah mm</th><th>Jarak mm</th><th>Antar gun mm</th><th>Conveyor m/min</th><th>Debit g/min/gun</th><th>Dalam spek</th><th>CoV</th><th>Powder g/benda</th><th></th></tr></thead><tbody id="ot"><tr><td colspan="11" class="mut" style="text-align:left">Tekan “Jalankan optimasi”. Butuh beberapa detik.</td></tr></tbody></table></div>
+</div></section>
+
+</div>
+<div class="view" id="v-pustaka">
+<style>
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr))}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.form input,.form textarea,.srch{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--pan2);color:var(--ink);padding:8px 10px}
+.form textarea{min-height:44px;resize:vertical;font-family:inherit}
+.lib{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,19em),1fr))}
+.it{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.it h3{font-size:19px}.it .m{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.it .m b{color:var(--ink);font-variant-numeric:tabular-nums}
+.it .acts{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.it .q{font-size:24px;font-weight:800;font-family:"Red Hat Display",sans-serif}
+.note{font-size:15px;color:var(--mut);overflow-wrap:anywhere}
+</style>
+<section class="band"><div class="wrap">
+ <h2>Pustaka setelan</h2>
+ <p class="mut" id="libst" style="margin:-4px 0 14px">Menyambungkan…</p>
+ <div class="card" style="margin-bottom:20px">
+  <h3 style="font-size:19px;margin-bottom:6px">Simpan setelan saat ini</h3>
+  <p class="mut" id="cursum" style="margin:0 0 10px;font-size:15px"></p>
+  <form class="form" id="sf">
+   <label>Nama setelan<input id="f_n" required maxlength="60" placeholder="Panel pintu 2 m, lini 1"></label>
+   <label>Produk / benda<input id="f_p" maxlength="60" placeholder="Panel pintu"></label>
+   <label>Lini / booth<input id="f_l" maxlength="40" placeholder="Lini 1"></label>
+   <label>Catatan<textarea id="f_c" maxlength="300" rows="1" placeholder="Hasil ukur DFT, warna, kondisi"></textarea></label>
+   <div style="display:flex;align-items:end"><button class="pri" id="sb" type="submit" style="width:100%">Simpan ke pustaka</button></div>
+  </form>
+ </div>
+ <input class="srch" id="q" type="search" placeholder="Cari nama, produk atau lini" aria-label="Cari setelan" style="width:100%;max-width:420px;margin-bottom:14px">
+ <div class="lib" id="lib"></div>
+</div></section>
+</div>
+<div class="view" id="v-panduan">
+<section class="band"><div class="wrap two">
+ <div><h2>Cara memakai</h2><ol class="mut" style="margin:0;padding-left:20px">
+  <li>Di <b>Simulasi</b>, isi ukuran benda, kecepatan conveyor dan susunan gun sesuai lini.</li>
+  <li>Samakan dengan kondisi nyata: ukur DFT pada panel uji, lalu geser <b>faktor kalibrasi</b> sampai DFT rata-rata simulasi sama dengan hasil ukur.</li>
+  <li>Baca <b>Diagnosis setelan</b>; merah dulu yang dibereskan.</li>
+  <li>Jalankan <b>Optimasi</b>, terapkan setelan terbaik, lalu uji di lini.</li>
+  <li>Setelah terbukti, simpan ke <b>Pustaka setelan</b> dengan nama produk dan hasil ukur di catatan.</li></ol></div>
+ <div><h2>Istilah</h2><ul class="dg">
+  <li><i style="background:var(--acc)"></i><div><b>DFT</b><span>Dry film thickness, tebal lapisan setelah curing (µm).</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>CoV</b><span>Simpangan baku ÷ rata-rata DFT. Di bawah 8% sangat seragam.</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>TE</b><span>Transfer efficiency, bagian powder yang menempel dari yang disemprot.</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>Lintasan per titik</b><span>Berapa kali pola semprot melewati satu titik benda.</span></div></li></ul></div>
+</div></section>
+<section class="band" style="background:#0e1840"><div class="wrap two">
+ <div><h2>Pedoman praktis</h2>
+ <ul class="dg">
+  <li><i style="background:var(--acc)"></i><div><b>Minimal 2–3 lintasan per titik</b><span>Majunya conveyor selama satu langkah reciprocator harus ≤ ½ lebar pola semprot. Kurang dari itu muncul belang (zebra).</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>Gun bertumpuk: langkah = jarak antar gun</b><span>Setiap gun mengecat pitanya sendiri. Langkah lebih panjang membuat tengah benda dua kali tersemprot sementara tepi hanya sekali. Pilih jarak ≈ (tinggi benda + ½ pola) ÷ jumlah gun.</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>Jarak gun 150–300 mm</b><span>Terlalu dekat: back-ionization, orange peel, risiko percikan. Terlalu jauh: medan elektrostatik melemah, TE turun.</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>Kecepatan gun 0,2–0,6 m/s</b><span>Lebih cepat mengaduk awan powder dan menurunkan TE. Naikkan kolom gun bila conveyor dipercepat.</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>Gun lewat tepi benda ±50–100 mm</b><span>Memastikan tepi atas dan bawah tebal; lebih dari itu hanya menambah overspray.</span></div></li>
+ </ul></div>
+ <div><h2>Tentang model</h2>
+ <p class="mut" style="margin:0 0 10px">Jejak semprot dimodelkan sebagai sebaran Gaussian 2D yang lebarnya bertambah dengan jarak (flat jet horizontal/vertikal atau deflector bulat). Transfer efficiency (TE) memakai kurva empiris: puncak sekitar 220 mm, turun saat terlalu dekat/jauh dan saat gun terlalu cepat. Reciprocator dianggap gelombang segitiga tanpa perlambatan di ujung, sehingga kenyataan cenderung sedikit lebih tebal di ujung langkah.</p>
+ <p class="mut" style="margin:0">Untuk hasil yang dapat dipakai produksi: ukur DFT pada panel uji dengan setelan saat ini, lalu atur <b>faktor kalibrasi</b> sampai rata-rata simulasi sama dengan hasil ukur. Benda berprofil (sudut dalam, Faraday cage) perlu pengamatan terpisah.</p></div>
+</div></section>
+</div>
+<footer class="band mut" style="font-size:14px;border-top:1px solid var(--ln)"><div class="wrap">Model simulasi bersifat perkiraan; validasi dengan pengukuran DFT di lini sebelum dipakai produksi.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={L:2000,H:1200,gap:300,vc:2,cfg:'vertical',rows:4,cols:1,dz:300,dx:500,stag:0,stroke:400,vg:0.4,d:250,noz:'fh',flow:100,tgt:70,tmin:60,tmax:90,rho:1.5,kal:1};
+let P={...DEF};
+try{Object.assign(P,JSON.parse(localStorage.getItem('pcsim1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('pcsim1',JSON.stringify(P))}catch(e){}};
+const PRE={v:{cfg:'vertical',rows:4,cols:1,dz:300,stroke:400,vg:0.4,d:250,noz:'fh',flow:100,stag:0},h:{cfg:'horizontal',rows:1,cols:3,dx:500,stroke:1100,vg:0.5,d:250,noz:'fh',flow:120,stag:0},c:{cfg:'combo',rows:3,cols:2,dz:300,dx:600,stroke:450,vg:0.4,d:250,noz:'fh',flow:60,stag:1}};
+const CTL=[
+['b','Benda & conveyor'],['L','Panjang benda','mm',300,4000,50],['H','Tinggi benda','mm',200,2500,50],['gap','Jarak antar benda','mm',0,1500,50],['vc','Kecepatan conveyor','m/min',0.5,8,0.1],
+['g','Susunan gun'],['cfg'],['rows','Gun per kolom (tumpuk vertikal)','',1,8,1],['cols','Kolom gun sepanjang conveyor','',1,4,1],['dz','Jarak antar gun vertikal','mm',100,500,10],['dx','Jarak antar kolom','mm',200,1500,50],['stag'],
+['r','Gerakan & semprotan'],['stroke','Langkah reciprocator','mm',0,2000,50],['vg','Kecepatan gerak gun','m/s',0.1,1,0.05],['d','Jarak gun ke benda','mm',100,400,10],['noz'],['flow','Debit powder per gun','g/min',30,500,10],
+['s','Spesifikasi & kalibrasi'],['tgt','Target DFT','µm',30,200,5],['tmin','Batas bawah DFT','µm',20,190,5],['tmax','Batas atas DFT','µm',40,250,5],['rho','Berat jenis powder','g/cm³',1.2,2,0.05],['kal','Faktor kalibrasi TE','×',0.5,1.5,0.05]];
+const fmt=(v,s)=>s<1?(+v).toFixed(s<0.1?2:(s<1&&String(s).length>3?2:1)).replace('.',','):String(Math.round(v));
+function buildCtl(){let h='',open=false;for(const c of CTL){if(c.length===2){h+=(open?'</fieldset>':'')+`<fieldset><legend>${c[1]}</legend>`;open=true;continue}
+ const k=c[0];
+ if(k==='cfg')h+=`<div class="sel"><label for="i_cfg">Konfigurasi</label><select id="i_cfg"><option value="vertical">Vertikal (1 kolom)</option><option value="horizontal">Horizontal (1 baris)</option><option value="combo">Kombinasi (grid)</option></select></div>`;
+ else if(k==='noz')h+=`<div class="sel"><label for="i_noz">Nozzle</label><select id="i_noz"><option value="fh">Flat jet, kipas horizontal</option><option value="fv">Flat jet, kipas vertikal</option><option value="rd">Deflector bulat</option></select></div>`;
+ else if(k==='stag')h+=`<label class="chk" id="w_stag"><input type="checkbox" id="i_stag"> Kolom selang-seling (stagger ½ jarak)</label>`;
+ else h+=`<div class="c" id="w_${k}"><label for="i_${k}"><span>${c[1]}</span><output id="o_${k}"></output></label><input type="range" id="i_${k}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`}
+ $('ctl').innerHTML=h+'</fieldset>'}
+buildCtl();
+function syncCtl(){for(const c of CTL){if(c.length<6)continue;const k=c[0];$('i_'+k).value=P[k];$('o_'+k).textContent=fmt(P[k],c[5])+(c[2]?' '+c[2]:'')}
+ $('i_cfg').value=P.cfg;$('i_noz').value=P.noz;$('i_stag').checked=!!P.stag;
+ $('w_cols').classList.toggle('dis',P.cfg==='vertical');$('w_dx').classList.toggle('dis',P.cfg==='vertical');
+ $('w_rows').classList.toggle('dis',P.cfg==='horizontal');$('w_dz').classList.toggle('dis',P.cfg==='horizontal');$('w_stag').classList.toggle('dis',P.cfg!=='combo')}
+
+/* ---------- model ---------- */
+const lay=p=>({r:p.cfg==='horizontal'?1:p.rows,c:p.cfg==='vertical'?1:p.cols});
+function pat(p){const d=p.d;if(p.noz==='rd'){const w=0.75*d+60;return{wx:w,wz:w}}const a=0.95*d+60,b=0.4*d+30;return p.noz==='fh'?{wx:a,wz:b}:{wx:b,wz:a}}
+function te(p){let e=0.72*Math.exp(-(((p.d-220)/300)**2));if(p.d<150)e*=0.85;e*=1-0.5*Math.max(0,p.vg-0.5);return Math.max(0.2,Math.min(0.75,e))*p.kal}
+function guns(p){const {r,c}=lay(p),g=[];for(let j=0;j<c;j++)for(let i=0;i<r;i++){let z=p.H/2+(i-(r-1)/2)*p.dz;if(p.cfg==='combo'&&p.stag&&c>1)z+=(j%2?0.25:-0.25)*p.dz;g.push({x:j*p.dx,z})}return g}
+function mk(p,nx,nz,flow,fine){
+ const {wx,wz}=pat(p),sx=wx/4,sz=wz/4,E=te(p),G=guns(p),cw=p.L/nx,ch=p.H/nz,T=new Float32Array(nx*nz);
+ const vcm=p.vc*1000/60,vgm=p.vg*1000,span=Math.max(...G.map(g=>g.x)),x0=p.L+3*sx,tEnd=(x0+span+3*sx)/vcm;
+ const per=p.stroke>0?2*p.stroke/vgm:1e12,k=fine?4:2.5;
+ const dt=Math.min(p.stroke>0?sz/(k*vgm):1e9,sx/(k*vcm),tEnd/150);
+ const amp=flow/60*E*dt*1e6/(2*Math.PI*sx*sz*p.rho),ex=new Float32Array(nx),ez=new Float32Array(nz);
+ const s={t:0,tEnd,T,G,sx,sz,E,nx,nz,x0,vcm,zo:0,done:false};
+ s.off=t=>{if(p.stroke<=0)return 0;const ph=(t/per+0.25)%1,q=ph<.5?ph*2:2-ph*2;return(q-.5)*p.stroke};
+ s.step=dur=>{const end=Math.min(tEnd,s.t+dur);while(s.t<end){const zo=s.off(s.t);
+  for(const g of G){const xg=x0+g.x-vcm*s.t,zg=g.z+zo;if(xg<-3*sx||xg>p.L+3*sx)continue;
+   const i0=Math.max(0,Math.floor((xg-3*sx)/cw)),i1=Math.min(nx-1,Math.ceil((xg+3*sx)/cw)),j0=Math.max(0,Math.floor((zg-3*sz)/ch)),j1=Math.min(nz-1,Math.ceil((zg+3*sz)/ch));
+   if(i0>i1||j0>j1)continue;
+   for(let i=i0;i<=i1;i++){const u=((i+.5)*cw-xg)/sx;ex[i]=Math.exp(-.5*u*u)}
+   for(let j=j0;j<=j1;j++){const v=((j+.5)*ch-zg)/sz;ez[j]=amp*Math.exp(-.5*v*v)}
+   for(let j=j0;j<=j1;j++){const e=ez[j],o=j*nx;for(let i=i0;i<=i1;i++)T[o+i]+=e*ex[i]}}
+  s.t+=dt}
+  s.zo=s.off(s.t);if(s.t>=tEnd)s.done=true;return s};
+ return s}
+function stats(T,p,nx,nz,f){const bx=Math.min(nx/4|0,Math.ceil(25/(p.L/nx))),bz=Math.min(nz/4|0,Math.ceil(25/(p.H/nz)));let n=0,s=0,s2=0,mn=1e9,mx=0,ins=0;
+ for(let j=bz;j<nz-bz;j++)for(let i=bx;i<nx-bx;i++){const v=T[j*nx+i]*f;n++;s+=v;s2+=v*v;if(v<mn)mn=v;if(v>mx)mx=v;if(v>=p.tmin&&v<=p.tmax)ins++}
+ const m=s/n,sd=Math.sqrt(Math.max(0,s2/n-m*m));return{m,mn,mx,sd,cov:m>0?sd/m*100:0,ins:ins/n*100}}
+const dims=(p,n)=>{const nx=n,nz=Math.max(24,Math.min(n,Math.round(n*p.H/p.L)));return[nx,nz]};
+
+/* ---------- colours ---------- */
+let LUT=new Uint8Array(256*3),stops=[];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function buildLut(){const a=P.tmin/P.tgt,b=Math.min(1.5,P.tmax/P.tgt);stops=[[0,'#56607e'],[a*.5,'#3b4fd8'],[a,'#4fc1c6'],[1,'#9be08f'],[b,'#f7e463'],[1.6,'#e8452c']];
+ for(let i=0;i<256;i++){const v=i/255*1.6;let k=0;while(k<stops.length-2&&v>stops[k+1][0])k++;const[p0,c0]=stops[k],[p1,c1]=stops[k+1],t=Math.max(0,Math.min(1,(v-p0)/(p1-p0||1))),A=hex(c0),B=hex(c1);for(let c=0;c<3;c++)LUT[i*3+c]=A[c]+(B[c]-A[c])*t}
+ $('leg').style.background='linear-gradient(90deg,'+stops.map(s=>s[1]+' '+(s[0]/1.6*100).toFixed(1)+'%').join(',')+')';
+ $('legl').innerHTML=[[P.tmin,a],[P.tgt,1],[P.tmax,P.tmax/P.tgt]].map(([v,x])=>`<span style="left:${Math.min(96,x/1.6*100)}%">${v}</span>`).join('')+'<span style="left:4%">0 µm</span>'}
+function paint(ctx,s){const {nx,nz,T}=s,img=ctx.createImageData(nx,nz),d=img.data,f=255/(1.6*P.tgt);
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const v=T[j*nx+i],q=Math.min(255,v*f|0),o=((nz-1-j)*nx+i)*4;d[o]=LUT[q*3];d[o+1]=LUT[q*3+1];d[o+2]=LUT[q*3+2];d[o+3]=255}
+ ctx.putImageData(img,0,0)}
+
+/* ---------- animation ---------- */
+const cv=$('cv'),cx=cv.getContext('2d'),off=document.createElement('canvas'),ox=off.getContext('2d');
+let A=null,run=true,last=0,hold=0;
+function restart(){const[nx,nz]=dims(P,150);A=mk(P,nx,nz,P.flow,true);off.width=nx;off.height=nz;hold=0}
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}return[r.width,r.height,d]}
+function drawA(){if(!A)return;const[W,H,dp]=fit(cv);cx.setTransform(dp,0,0,dp,0,0);cx.fillStyle='#0a1230';cx.fillRect(0,0,W,H);
+ const {r,c}=lay(P),{wz}=pat(P),span=(c-1)*P.dx,reach=((r-1)/2)*P.dz+P.stroke/2+wz/2+(P.stag&&P.cfg==='combo'?P.dz/4:0);
+ const zt=Math.max(P.H+260,P.H/2+reach+60),zb=Math.min(-60,P.H/2-reach-60),vw=Math.max(P.L*1.6,P.L+span+600),x0w=span/2-vw/2;
+ const k=Math.min((W-20)/vw,(H-20)/(zt-zb)),oxp=(W-vw*k)/2,oyp=(H-(zt-zb)*k)/2,X=x=>oxp+(x-x0w)*k,Y=z=>oyp+(zt-z)*k;
+ const rail=P.H+180;cx.strokeStyle='#3a4a8c';cx.lineWidth=4;cx.beginPath();cx.moveTo(0,Y(rail));cx.lineTo(W,Y(rail));cx.stroke();
+ cx.fillStyle='#3a4a8c';for(let x=x0w-((x0w%300)+300)%300;x<x0w+vw;x+=300)cx.fillRect(X(x)-2,Y(rail)-6,4,4);
+ const Xp=-A.x0+A.vcm*A.t,pitch=P.L+P.gap;
+ for(const q of[-2,-1,1,2]){const xp=Xp+q*pitch;cx.strokeStyle='#2a3a7a';cx.lineWidth=1;cx.strokeRect(X(xp),Y(P.H),P.L*k,P.H*k)}
+ paint(ox,A);cx.imageSmoothingEnabled=true;cx.drawImage(off,X(Xp),Y(P.H),P.L*k,P.H*k);
+ cx.strokeStyle='#c9d1f5';cx.lineWidth=1.5;cx.strokeRect(X(Xp),Y(P.H),P.L*k,P.H*k);
+ cx.strokeStyle='#8090c8';cx.lineWidth=1.5;for(const f of[.25,.75]){cx.beginPath();cx.moveTo(X(Xp+P.L*f),Y(rail));cx.lineTo(X(Xp+P.L*f),Y(P.H));cx.stroke()}
+ const G=A.G;for(let j=0;j<c;j++){const xs=G.filter(g=>g.x===j*P.dx),zl=Math.min(...xs.map(g=>g.z))-P.stroke/2,zh=Math.max(...xs.map(g=>g.z))+P.stroke/2;
+  cx.fillStyle='rgba(247,228,99,.12)';cx.fillRect(X(j*P.dx)-3,Y(zh),6,(zh-zl)*k);cx.strokeStyle='rgba(247,228,99,.5)';cx.beginPath();cx.moveTo(X(j*P.dx),Y(zh));cx.lineTo(X(j*P.dx),Y(zl));cx.stroke()}
+ for(const g of G){const gx=X(g.x),gy=Y(g.z+A.zo),rx=Math.max(4,A.sx*2*k),rz=Math.max(4,A.sz*2*k),gr=cx.createRadialGradient(gx,gy,0,gx,gy,Math.max(rx,rz));
+  gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.save();cx.translate(gx,gy);cx.scale(rx/Math.max(rx,rz),rz/Math.max(rx,rz));cx.translate(-gx,-gy);cx.fillStyle=gr;cx.beginPath();cx.arc(gx,gy,Math.max(rx,rz),0,7);cx.fill();cx.restore();
+  cx.fillStyle='#f7e463';cx.beginPath();cx.arc(gx,gy,5,0,7);cx.fill();cx.strokeStyle='#0a1230';cx.lineWidth=2;cx.stroke()}
+ cx.fillStyle='#a9b3dc';cx.font='13px "Red Hat Text",sans-serif';cx.fillText('arah conveyor →',10,18);
+ $('clk').textContent=`t = ${A.t.toFixed(1).replace('.',',')} / ${A.tEnd.toFixed(0)} s`}
+function loop(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;
+ if(VIEW==='simulasi'){if(run&&A){if(!A.done)A.step(dt*(+$('sp').value));else if((hold+=dt)>2)restart()}
+ drawA()}requestAnimationFrame(loop)}
+
+/* ---------- results ---------- */
+let R=null;
+function compute(){const[nx,nz]=dims(P,200);const s=mk(P,nx,nz,P.flow,true);s.step(1e12);const st=stats(s.T,P,nx,nz,1);R={s,st,nx,nz};
+ const mc=$('mp');$('mapc').style.aspectRatio=Math.max(1.2,Math.min(4,P.L/P.H))+'';const o=document.createElement('canvas');o.width=nx;o.height=nz;paint(o.getContext('2d'),s);
+ const[W,H,d]=fit(mc),c2=mc.getContext('2d');c2.setTransform(d,0,0,d,0,0);c2.imageSmoothingEnabled=true;c2.drawImage(o,0,0,W,H);
+ const vp=[],hp=[],jm=nz>>1;for(let j=0;j<nz;j++){let a=0;for(let i=0;i<nx;i++)a+=s.T[j*nx+i];vp.push(a/nx)}for(let i=0;i<nx;i++)hp.push(s.T[jm*nx+i]);
+ drawHero(o);
+ prof($('pv'),vp,P.H,'Rata-rata per ketinggian (mm dari bawah)');prof($('ph'),hp,P.L,'Sepanjang benda di tengah tinggi (mm)');
+ report();updSum()}
+function prof(svg,a,len,t){const W=svg.clientWidth||300,H=svg.clientHeight||150,l=34,r=8,tp=20,b=22,mx=Math.max(P.tmax*1.25,...a),Xs=i=>l+i/(a.length-1)*(W-l-r),Ys=v=>tp+(1-v/mx)*(H-tp-b);
+ const band=`<rect x="${l}" y="${Ys(P.tmax)}" width="${W-l-r}" height="${Ys(P.tmin)-Ys(P.tmax)}" fill="rgba(155,224,143,.12)"/>`,
+ tg=`<line x1="${l}" x2="${W-r}" y1="${Ys(P.tgt)}" y2="${Ys(P.tgt)}" stroke="#9be08f" stroke-dasharray="4 4"/>`,
+ path=a.map((v,i)=>(i?'L':'M')+Xs(i).toFixed(1)+' '+Ys(v).toFixed(1)).join('');
+ svg.innerHTML=band+tg+`<path d="${path}" fill="none" stroke="#f7e463" stroke-width="2"/><text x="${l}" y="14">${t}</text><text x="2" y="${Ys(P.tgt)+4}">${P.tgt}</text><text x="${l}" y="${H-5}">0</text><text x="${W-r}" y="${H-5}" text-anchor="end">${len}</text>`}
+const n1=(v,d=1)=>v.toFixed(d).replace('.',',');
+function report(){const {st,s,nx,nz}=R,{r,c}=lay(P),nG=r*c,{wx,wz}=pat(P),E=s.E,vcm=P.vc*1000/60,vgm=P.vg*1000;
+ const cell=(P.L/nx)*(P.H/nz)/1e6;let tot=0;for(const v of s.T)tot+=v;const onP=tot*P.rho*cell,spray=P.flow*nG*(P.L+P.gap)/vcm/60,yl=onP/spray*100;
+ const adv=P.stroke>0?vcm*P.stroke/vgm:0,pass=P.stroke>0?c*wx/adv:0,sweep=(r-1)*P.dz+P.stroke+(P.cfg==='combo'&&P.stag&&c>1?P.dz/2:0),fNeed=P.flow*P.tgt/st.m;
+ $('kpi').innerHTML=[['big',n1(st.ins,0)+'%','luas dalam spek'],['',n1(st.m,0)+' µm','DFT rata-rata'],['',n1(st.cov)+'%','CoV keseragaman'],['',n1(st.mn,0)+'–'+n1(st.mx,0),'DFT min–maks µm'],['',n1(E*100,0)+'%','Transfer efficiency'],['',n1(pass)+'×','lintasan per titik']].map(([k,b,s])=>`<div class="${k}"><b>${b}</b><span>${s}</span></div>`).join('');
+ const D=[];const add=(lv,t,x)=>D.push([lv,t,x]);
+ if(P.stroke<=0)add(2,'Gun diam (langkah 0)',`Coverage vertikal hanya dari tumpukan gun. Jarak antar gun ${P.dz} mm vs tinggi pola ${n1(wz,0)} mm${P.dz>wz*.55?' → akan ada garis tipis di antara gun.':'.'}`);
+ else if(pass<1.5)add(3,`Risiko belang: ${n1(pass)} lintasan per titik`,`Conveyor maju ${n1(adv,0)} mm per langkah, pola hanya ${n1(wx,0)} mm. Naikkan kecepatan gun ke ≥ ${n1(c*0+3*vcm*P.stroke/(c*wx)/1000,2)} m/s, pendekkan langkah, atau tambah kolom gun.`);
+ else if(pass<2.5)add(2,`Lintasan per titik ${n1(pass)}× (batas)`,`Target ≥ 2,5×. Kecepatan conveyor maksimum untuk 3 lintasan: ${n1(c*wx*vgm/(3*P.stroke)*60/1000,2)} m/min.`);
+ else add(1,`Lintasan per titik ${n1(pass)}×`,`Majunya conveyor per langkah ${n1(adv,0)} mm, pola ${n1(wx,0)} mm: tumpang-tindih cukup.`);
+ if(sweep<P.H-wz*.25)add(3,'Tepi atas/bawah kurang tertutup',`Pusat gun hanya menyapu ${n1(sweep,0)} mm dari tinggi ${P.H} mm. Perlu langkah ≈ ${Math.ceil((P.H+100-(r-1)*P.dz)/50)*50} mm atau tambah gun.`);
+ else if(sweep>P.H+wz)add(2,'Overspray berlebih di atas/bawah',`Sapuan ${n1(sweep,0)} mm jauh melebihi tinggi benda. Langkah ≈ ${Math.max(0,Math.ceil((P.H+100-(r-1)*P.dz)/50)*50)} mm sudah cukup.`);
+ else add(1,'Cakupan tinggi benda baik',`Sapuan ${n1(sweep,0)} mm untuk benda ${P.H} mm.`);
+ const stg=P.cfg==='combo'&&P.stag&&c>1,rE=stg?2*r:r,eS=stg?P.dz/2:P.dz,eBest=Math.round((P.H+wz/2)/rE/5)*5;
+ if(rE>1&&P.stroke>0){const q=P.stroke/eS;if(q<0.9)add(3,'Langkah lebih pendek dari jarak antar gun',`Pita antar gun tidak bertemu (garis tipis). Langkah minimal ${n1(eS,0)} mm.`);else if(q>1.1)add(2,'Tengah benda disemprot lebih banyak dari tepi',`Langkah ${P.stroke} mm > jarak efektif gun ${n1(eS,0)} mm, sehingga hanya ≈ ${n1(Math.max(0,(rE+1)*eS-P.stroke),0)} mm di tengah yang seragam. Untuk benda ${P.H} mm: jarak efektif gun = langkah ≈ ${eBest} mm.`);else add(1,'Langkah sama dengan jarak antar gun',`Pita setiap gun bertemu rapi.${Math.abs(eS-eBest)>25?` Untuk tinggi ${P.H} mm, nilai ideal ≈ ${eBest} mm.`:''}`)}
+ if(P.d<150)add(2,'Gun terlalu dekat',`${P.d} mm: risiko back-ionization dan orange peel. Disarankan 180–280 mm.`);else if(P.d>300)add(2,'Gun terlalu jauh',`${P.d} mm: TE turun ke ${n1(E*100,0)}%. Disarankan 180–280 mm.`);
+ if(P.vg>0.6)add(2,'Gun bergerak terlalu cepat',`${n1(P.vg,2)} m/s mengganggu awan powder. Tambah kolom gun daripada mempercepat gun.`);
+ if(P.flow>300)add(2,'Debit tinggi per gun',`${P.flow} g/min meningkatkan pantulan powder. Bagi ke lebih banyak gun.`);
+ const dm=(st.m-P.tgt)/P.tgt*100;add(Math.abs(dm)<=10?1:Math.abs(dm)<=25?2:3,`DFT rata-rata ${dm>=0?'+':''}${n1(dm,0)}% dari target`,`Debit agar tepat ${P.tgt} µm: ${n1(fNeed,0)} g/min per gun.`);
+ add(st.cov<8?1:st.cov<15?2:3,`Keseragaman CoV ${n1(st.cov)}%`,st.cov<8?'Sangat baik (< 8%).':st.cov<15?'Cukup; jalankan optimasi untuk menurunkannya.':'Buruk; lihat peta DFT untuk pola belang.');
+ const col=['','var(--ok)','var(--wr)','var(--bd)'];D.sort((a,b)=>b[0]-a[0]);
+ $('dg').innerHTML=D.map(([l,t,x])=>`<li><i style="background:${col[l]}"></i><div><b>${t}</b><span>${x}</span></div></li>`).join('');
+ $('calc').innerHTML=[['Jumlah gun',`${nG} (${r} × ${c})`],['Lebar pola semprot (horizontal × vertikal)',`${n1(wx,0)} × ${n1(wz,0)} mm`],['Kecepatan conveyor',`${n1(vcm,1)} mm/s`],['Majunya conveyor per langkah gun',P.stroke>0?`${n1(adv,0)} mm`:'–'],['Waktu satu langkah gun',P.stroke>0?`${n1(P.stroke/vgm,2)} s`:'–'],['Luas dicat per jam',`${n1(P.vc*60*P.H/1000*P.L/(P.L+P.gap),1)} m²`],['Powder disemprot per benda',`${n1(spray,0)} g`],['Powder menempel per benda',`${n1(onP,0)} g (${n1(yl,0)}%)`],['Pemakaian per m² dicat',`${n1(spray/(P.L*P.H/1e6),0)} g/m²`],['Debit untuk tepat target',`${n1(fNeed,0)} g/min/gun`]].map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}
+
+/* ---------- optimizer ---------- */
+let busy=false;
+async function optimize(){if(busy)return;busy=true;$('ob').disabled=true;const B={...P},{r,c}=lay(B),nG=r*c;
+ const rng=(a,b,s)=>{const o=[];for(let v=a;v<=b+1e-9;v+=s)o.push(+v.toFixed(3));return o};
+ let vgL=$('x_vg').checked?rng(.2,.7,.05):[B.vg],stL=$('x_st').checked?rng(100,B.H+300,50):[B.stroke],dL=$('x_d').checked?rng(175,300,25):[B.d],dzL=$('x_dz').checked&&r>1?rng(150,350,50):[B.dz],vcL=$('x_vc').checked?[B.vc*.75,B.vc,B.vc*1.25,B.vc*1.5].map(v=>+v.toFixed(2)):[B.vc];
+ const cnt=()=>vgL.length*stL.length*dL.length*dzL.length*vcL.length;if(cnt()>1500)vgL=vgL.filter((_,i)=>i%2==0);if(cnt()>1500)dL=dL.filter((_,i)=>i%2==0);if(cnt()>1500)stL=stL.filter((_,i)=>i%2==0)
+ const C=[];for(const vg of vgL)for(const stroke of stL)for(const d of dL)for(const dz of dzL)for(const vc of vcL)C.push({...B,vg,stroke,d,dz,vc});
+ const out=[];for(let i=0;i<C.length;i++){const q=C[i],[nx,nz]=dims(q,64),s=mk(q,nx,nz,1,false);s.step(1e12);const u=stats(s.T,q,nx,nz,1),f=q.tgt/u.m,st=stats(s.T,q,nx,nz,f);
+  const vcm=q.vc*1000/60,pw=f*nG*(q.L+q.gap)/vcm/60;out.push({q,f,ins:st.ins,cov:st.cov,pw,ok:f>=30&&f<=400&&q.vg<=0.6});
+  if(i%20==19){$('opg').style.width=(i/C.length*100)+'%';await new Promise(r=>setTimeout(r,0))}}
+ out.sort((a,b)=>(b.ok-a.ok)||(Math.round(b.ins)-Math.round(a.ins))||(Math.round(a.cov*2)-Math.round(b.cov*2))||(a.pw-b.pw));
+ const[nx,nz]=dims(B,64),s0=mk(B,nx,nz,B.flow,false);s0.step(1e12);const c0=stats(s0.T,B,nx,nz,1),pw0=B.flow*nG*(B.L+B.gap)/(B.vc*1000/60)/60;
+ const row=(nm,q,f,ins,cov,pw,i,cls)=>`<tr class="${cls}"><td>${nm}</td><td>${n1(q.vg,2)}</td><td>${q.stroke}</td><td>${q.d}</td><td>${r>1?q.dz:'–'}</td><td>${n1(q.vc,2)}</td><td>${n1(f,0)}</td><td>${n1(ins,0)}%</td><td>${n1(cov)}%</td><td>${n1(pw,0)}</td><td>${i>=0?`<button data-i="${i}">Terapkan</button>`:''}</td></tr>`;
+ window._opt=out.slice(0,5);
+ $('ot').innerHTML=row('Saat ini',B,B.flow,c0.ins,c0.cov,pw0,-1,'')+_opt.map((o,i)=>row(i?`Alternatif ${i}`:'Terbaik',o.q,o.f,o.ins,o.cov,o.pw,i,i?'':'best')).join('')+`<tr><td colspan="11" class="mut" style="text-align:left;white-space:normal">${C.length} kombinasi diuji pada resolusi kasar; nilai setelah diterapkan bisa sedikit berbeda.</td></tr>`;
+ $('opg').style.width='100%';busy=false;$('ob').disabled=false}
+
+/* ---------- portal ---------- */
+let VIEW='beranda';const VIEWS=['beranda','simulasi','optimasi','pustaka','panduan'];
+function route(){const h=location.hash.slice(1);VIEW=VIEWS.includes(h)?h:'beranda';
+ for(const v of VIEWS)$('v-'+v).classList.toggle('on',v===VIEW);
+ for(const a of $('nav').children){if(a.getAttribute('href')==='#'+VIEW)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ if(VIEW==='simulasi'||VIEW==='beranda')setTimeout(()=>{if(R)compute()},0);window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+function drawHero(o){const hc=$('hc');if(!hc||!hc.clientWidth)return;const[W,H,d]=fit(hc),c=hc.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#0a1230';c.fillRect(0,0,W,H);
+ const k=Math.min((W-40)/P.L,(H-60)/P.H),w=P.L*k,h=P.H*k,x=(W-w)/2,y=(H-h)/2+10;c.imageSmoothingEnabled=true;c.drawImage(o,x,y,w,h);c.strokeStyle='#c9d1f5';c.strokeRect(x,y,w,h);
+ c.fillStyle='#e9edff';c.font=(W<440?'700 13px':'700 15px')+' "Red Hat Text",sans-serif';c.fillText(`Setelan aktif: ${n1(R.st.ins,0)}% dalam spek · CoV ${n1(R.st.cov)}%`,Math.max(8,x),y-10,W-16)}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const CFGN={vertical:'Vertikal',horizontal:'Horizontal',combo:'Kombinasi'},NOZN={fh:'flat jet horizontal',fv:'flat jet vertikal',rd:'deflector bulat'};
+function sumText(p,m){const {r,c}=lay(p);return `${CFGN[p.cfg]||''} ${r}×${c} gun${p.cfg==='combo'&&p.stag?' stagger':''}, jarak gun ${p.cfg==='horizontal'?p.dx:p.dz} mm, langkah ${p.stroke} mm @ ${n1(p.vg,2)} m/s, jarak ke benda ${p.d} mm, ${NOZN[p.noz]||''}, ${p.flow} g/min/gun, conveyor ${n1(p.vc,1)} m/min, benda ${p.L}×${p.H} mm`+(m?` → ${n1(m.ins,0)}% dalam spek, DFT ${n1(m.m,0)} µm, CoV ${n1(m.cov)}%`:'')}
+function updSum(){if(!R)return;const t=sumText(P,R.st);$('cursum').textContent=t;$('ocur').textContent='Setelan saat ini: '+t}
+$('bcp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('Setelan powder coating: '+sumText(P,R&&R.st));$('bcp').textContent='Tersalin'}catch(e){$('bcp').textContent='Gagal menyalin'}setTimeout(()=>$('bcp').textContent='Salin ringkasan',1600)});
+/* shared library */
+const NUMK=CTL.filter(c=>c.length===6).map(c=>c);
+function cleanP(x){const o={...DEF};if(!x||typeof x!=='object')return o;for(const c of NUMK){const v=+x[c[0]];if(Number.isFinite(v))o[c[0]]=Math.min(c[4],Math.max(c[3],v))}
+ if(['vertical','horizontal','combo'].includes(x.cfg))o.cfg=x.cfg;if(['fh','fv','rd'].includes(x.noz))o.noz=x.noz;o.stag=x.stag?1:0;return o}
+let db=null,usr=null,me=null,canEd=false,LIB=[],shared=false;
+const lsLib=()=>{try{return JSON.parse(localStorage.getItem('pcsimlib')||'[]')}catch(e){return[]}};
+function setLib(arr){LIB=arr.filter(d=>d&&typeof d==='object').sort((a,b)=>(+b.at||0)-(+a.at||0));renderLib()}
+async function renderLib(){const q=$('q').value.trim().toLowerCase(),L=LIB.filter(d=>!q||[d.name,d.prod,d.line].join(' ').toLowerCase().includes(q));
+ let names={};if(shared&&usr){try{names=await usr.profiles([...new Set(L.map(d=>d.by).filter(Boolean))])||{}}catch(e){}}
+ const dt=t=>{const d=new Date(+t);return isNaN(d)?'':d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
+ $('lib').innerHTML=L.length?L.map(d=>{const m=d.m||{},p=cleanP(d.p),mine=!shared||d.by===me||canEd;return `<article class="it"><h3>${esc(d.name)}</h3>
+  <div class="m">${d.prod?`<span>${esc(d.prod)}</span>`:''}${d.line?`<span>${esc(d.line)}</span>`:''}<span>${esc(dt(d.at))}</span>${shared?`<span>oleh ${esc(names[d.by]?.name||'anggota tim')}</span>`:''}</div>
+  <div class="m"><span class="q" style="color:var(--acc)">${esc(n1(+m.ins||0,0))}%</span><span>dalam spek<br><b>CoV ${esc(n1(+m.cov||0))}%</b></span><span>DFT<br><b>${esc(n1(+m.m||0,0))} µm</b></span></div>
+  <div class="note">${esc(sumText(p))}</div>${d.note?`<div class="note">“${esc(d.note)}”</div>`:''}
+  <div class="acts"><button class="pri" data-ld="${esc(d.id)}">Muat ke simulator</button>${mine?`<button data-del="${esc(d.id)}">Hapus</button>`:''}</div></article>`}).join('')
+  :`<p class="mut">${LIB.length?'Tidak ada setelan yang cocok.':'Belum ada setelan tersimpan. Atur simulator, lalu simpan setelan pertama di atas.'}</p>`;
+ $('rec').innerHTML=LIB.length?LIB.slice(0,4).map(d=>`<li><a href="#pustaka">${esc(d.name)}</a><span>${esc(n1(+(d.m||{}).ins||0,0))}% spek</span></li>`).join(''):'<li class="mut">Belum ada setelan tersimpan.</li>'}
+$('q').addEventListener('input',renderLib);
+$('lib').addEventListener('click',async e=>{const ld=e.target.dataset.ld,del=e.target.dataset.del;
+ if(ld){const d=LIB.find(x=>x.id===ld);if(!d)return;P=cleanP(d.p);changed(1);$('loaded').style.display='block';$('loaded').textContent='Dimuat dari pustaka: '+String(d.name||'');location.hash='simulasi'}
+ if(del){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Yakin hapus?';return}
+  try{if(shared)await db.collection('setups').doc(del).delete();else{const a=lsLib().filter(x=>x.id!==del);localStorage.setItem('pcsimlib',JSON.stringify(a));setLib(a)}}catch(err){$('libst').textContent='Gagal menghapus: Anda mungkin tidak punya izin.'}}});
+$('sf').addEventListener('submit',async e=>{e.preventDefault();if(!R)return;const name=$('f_n').value.trim();if(!name)return;
+ const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),doc={name,prod:$('f_p').value.trim(),line:$('f_l').value.trim(),note:$('f_c').value.trim(),at:Date.now(),p:{...P},m:{ins:+R.st.ins.toFixed(1),cov:+R.st.cov.toFixed(1),m:+R.st.m.toFixed(1)}};
+ $('sb').disabled=true;$('sb').textContent='Menyimpan…';
+ try{if(shared){doc.by=me;await db.collection('setups').doc(id).set(doc)}else{const a=[{id,...doc},...lsLib()];localStorage.setItem('pcsimlib',JSON.stringify(a));setLib(a)}
+  $('sf').reset();$('sb').textContent='Tersimpan'}catch(err){$('sb').textContent='Gagal';$('libst').textContent='Tidak bisa menyimpan: minta pemilik memberi Anda peran Contributor.'}
+ setTimeout(()=>{$('sb').disabled=false;$('sb').textContent='Simpan ke pustaka'},1800)});
+function localMode(msg){shared=false;$('libst').textContent=msg;setLib(lsLib())}
+(async()=>{if(!window.claude?.use){localMode('Mode mandiri: setelan disimpan di browser ini saja.');return}
+ const tm2=setTimeout(()=>{if(!shared)localMode('Pustaka bersama belum tersambung; sementara setelan disimpan di browser ini.')},10000);
+ try{db=await window.claude.use('db');usr=await window.claude.use('user')}catch(e){db=null}
+ if(!db){clearTimeout(tm2);localMode('Masuk ke Claude untuk memakai pustaka bersama; sementara setelan disimpan di browser ini.');return}
+ try{me=await usr?.id?.();canEd=!!(await usr?.canEdit?.())}catch(e){}
+ db.collection('setups').orderBy('at','desc').limit(300).onSnapshot(snap=>{clearTimeout(tm2);shared=true;$('libst').textContent='Pustaka bersama: setelan di sini terlihat oleh semua orang yang membuka portal.';setLib(snap.docs.map(d=>({...d.data(),id:d.id})))},
+  err=>{clearTimeout(tm2);localMode('Pustaka bersama tidak bisa dibaca; sementara setelan disimpan di browser ini.')})})();
+
+/* ---------- wiring ---------- */
+let tm=0;function changed(re){syncCtl();buildLut();save();restart();clearTimeout(tm);tm=setTimeout(compute,re?0:150)}
+$('ctl').addEventListener('input',e=>{const id=e.target.id.slice(2);if(!id)return;
+ if(id==='cfg'||id==='noz')P[id]=e.target.value;else if(id==='stag')P.stag=e.target.checked?1:0;else P[id]=+e.target.value;
+ if(id==='tmin'&&P.tmin>=P.tgt)P.tgt=P.tmin+5;if(id==='tmax'&&P.tmax<=P.tgt)P.tgt=P.tmax-5;if(id==='tgt'){P.tmin=Math.min(P.tmin,P.tgt-5);P.tmax=Math.max(P.tmax,P.tgt+5)}
+ changed()});
+$('pre').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;P=k==='r'?{...DEF}:{...P,...PRE[k]};changed(1)});
+$('bp').addEventListener('click',()=>{run=!run;$('bp').textContent=run?'Jeda':'Putar'});
+$('br').addEventListener('click',()=>{restart();run=true;$('bp').textContent='Jeda'});
+$('ob').addEventListener('click',optimize);
+$('ot').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;const o=window._opt[+i];P={...P,vg:o.q.vg,stroke:o.q.stroke,d:o.q.d,dz:o.q.dz,vc:o.q.vc,flow:Math.max(30,Math.min(500,Math.round(o.f/10)*10))};changed(1);location.hash='simulasi'});
+const ro=new ResizeObserver(()=>{if(R)compute()});ro.observe($('mapc'));
+route();changed(1);renderLib();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
