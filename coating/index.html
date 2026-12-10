@@ -51,7 +51,25 @@ a{color:var(--acc)}
 .recent{list-style:none;margin:0;padding:0}.recent li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
 .recent li span:last-child{white-space:nowrap;color:var(--acc);font-weight:700}
 </style>
-<nav class="nav" aria-label="Menu portal"><div class="brand"><i></i>Powder Coating Lab</div><div class="scroll" id="nav"><a href="#beranda">Beranda</a><a href="#simulasi">Simulasi</a><a href="#optimasi">Optimasi</a><a href="#pustaka">Pustaka setelan</a><a href="#panduan">Panduan</a></div></nav>
+<nav class="nav" aria-label="Menu portal"><div class="brand"><i></i>Powder Coating Lab</div><div class="scroll" id="nav"><a href="#beranda">Beranda</a><a href="#simulasi">Simulasi</a><a href="#optimasi">Optimasi</a><a href="#pustaka">Pustaka setelan</a><a href="#panduan">Panduan</a><a href="#akses" id="nav-akses" hidden>Kelola akses</a></div><div id="who" hidden style="display:flex;gap:10px;align-items:center;font-size:14px"><span id="whon" class="mut"></span><button id="bout" style="min-height:36px;padding:0 12px">Keluar</button></div></nav>
+<style>
+#who[hidden]{display:none!important}
+.gc form[hidden]{display:none}.nav a[hidden]{display:none}.form label.chk{display:flex;align-items:center}
+.gate{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 70% 20%,#1d2c78,#0b1433 60%);display:grid;place-items:center;padding:16px;overflow:auto}
+.gate[hidden]{display:none}
+.gc{width:min(420px,100%);background:var(--pan);border:1px solid var(--ln);border-radius:16px;padding:24px}
+.gc h2{font-size:28px;margin:10px 0 6px}.gc form{display:grid;gap:10px;margin-top:14px}
+.gc input{font-size:16px;min-height:48px;border-radius:10px;border:1px solid var(--ln);background:var(--pan2);color:var(--ink);padding:0 12px}
+#g_cd{letter-spacing:.4em;font-size:22px;text-align:center}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.urow b{display:block;overflow-wrap:anywhere}.urow select{min-height:40px;border-radius:8px;background:var(--pan2);border:1px solid var(--ln);padding:0 6px;font-size:15px}
+@media(max-width:560px){.urow{grid-template-columns:minmax(0,1fr) auto}.urow>div:first-child{grid-column:1/-1}}
+</style>
+<div class="gate" id="gate" hidden><div class="gc"><div class="brand" style="font:800 18px 'Red Hat Display',sans-serif;display:flex;gap:10px;align-items:center"><i style="width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#3b4fd8,#4fc1c6 45%,#f7e463 75%,#e8452c)"></i>Powder Coating Lab</div>
+ <h2>Masuk ke portal</h2><p class="mut" style="margin:0">Hanya email yang didaftarkan admin yang bisa masuk. Kode masuk dikirim ke email Anda.</p>
+ <form id="g1"><input id="g_em" type="email" required autocomplete="email" placeholder="nama@perusahaan.com" aria-label="Email"><button class="pri" id="g_b1">Kirim kode</button></form>
+ <form id="g2" hidden><input id="g_cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="••••••" aria-label="Kode 6 digit"><button class="pri" id="g_b2">Masuk</button><button type="button" id="g_back">Ganti email</button></form>
+ <p id="g_msg" role="status" style="margin:12px 0 0;color:var(--acc);font-size:15px"></p></div></div>
 
 <div class="view" id="v-beranda">
 <section class="band"><div class="wrap hero">
@@ -69,7 +87,7 @@ a{color:var(--acc)}
  </div>
  <div class="two" style="margin-top:28px">
   <div><h2>Setelan terbaru</h2><ul class="recent" id="rec"><li class="mut">Memuat pustaka…</li></ul></div>
-  <div><h2>Cara berbagi portal</h2><ol class="mut" style="margin:0;padding-left:20px"><li>Kirim alamat <b>nosusiwi.github.io/coating</b> ke rekan lewat WhatsApp atau email; bisa dibuka di HP maupun laptop tanpa login.</li><li>Gunakan <b>Salin ringkasan</b> di halaman Simulasi untuk mengirim setelan ke grup.</li><li>Setelan yang disimpan di Pustaka tersimpan di browser masing-masing perangkat.</li></ol></div>
+  <div><h2>Cara berbagi portal</h2><ol class="mut" style="margin:0;padding-left:20px"><li>Admin menambahkan email rekan di menu <b>Kelola akses</b>; undangan terkirim otomatis.</li><li>Rekan membuka <b>nosusiwi.github.io/coating</b>, memasukkan email, lalu kode 6 digit dari kotak masuknya.</li><li>Setelan di Pustaka tersimpan di Google Sheet dan terlihat oleh semua yang punya akses.</li></ol></div>
  </div>
 </div></section>
 </div>
@@ -208,7 +226,8 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 <section class="band"><div class="wrap">
  <h2>Pustaka setelan</h2>
  <p class="mut" id="libst" style="margin:-4px 0 14px">Menyambungkan…</p>
- <div class="card" style="margin-bottom:20px">
+ <p id="rodesc" class="mut" hidden>Peran Anda pembaca: Anda bisa melihat dan memuat setelan, tetapi tidak menyimpan.</p>
+ <div class="card" style="margin-bottom:20px" id="sfc">
   <h3 style="font-size:19px;margin-bottom:6px">Simpan setelan saat ini</h3>
   <p class="mut" id="cursum" style="margin:0 0 10px;font-size:15px"></p>
   <form class="form" id="sf">
@@ -221,6 +240,20 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
  </div>
  <input class="srch" id="q" type="search" placeholder="Cari nama, produk atau lini" aria-label="Cari setelan" style="width:100%;max-width:420px;margin-bottom:14px">
  <div class="lib" id="lib"></div>
+</div></section>
+</div>
+<div class="view" id="v-akses">
+<section class="band"><div class="wrap">
+ <h2>Kelola akses</h2>
+ <p class="mut" style="margin:-4px 0 14px">Tambahkan email yang boleh masuk dan tentukan perannya. <b>Admin</b> mengatur akses, <b>kontributor</b> menyimpan dan menghapus setelan miliknya, <b>pembaca</b> hanya melihat dan memuat setelan. Perubahan langsung berlaku. <a id="ush" hidden target="_blank" rel="noopener">Buka Google Sheet</a></p>
+ <div class="card" style="margin-bottom:18px"><form class="form" id="uf">
+  <label>Email<input id="u_em" type="email" required placeholder="rekan@perusahaan.com"></label>
+  <label>Nama<input id="u_nm" maxlength="60" placeholder="Budi, QC lini 1"></label>
+  <label>Peran<select id="u_pr" style="min-height:44px;font-size:16px;border-radius:10px;background:var(--pan2);border:1px solid var(--ln);color:var(--ink);padding:0 8px"><option>kontributor</option><option>pembaca</option><option>admin</option></select></label>
+  <label class="chk" style="color:var(--ink);align-self:end"><input type="checkbox" id="u_nt" checked> Kirim email undangan</label>
+  <div style="display:flex;align-items:end"><button class="pri" id="u_b" style="width:100%">Tambah akses</button></div>
+ </form></div>
+ <p id="ust" class="mut" role="status"></p><div id="ulist"></div>
 </div></section>
 </div>
 <div class="view" id="v-panduan">
@@ -253,6 +286,7 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 </div>
 <footer class="band mut" style="font-size:14px;border-top:1px solid var(--ln)"><div class="wrap">Model simulasi bersifat perkiraan; validasi dengan pengukuran DFT di lini sebelum dipakai produksi.</div></footer>
 
+<script>window.PORTAL_API="";</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -402,10 +436,11 @@ async function optimize(){if(busy)return;busy=true;$('ob').disabled=true;const B
  $('opg').style.width='100%';busy=false;$('ob').disabled=false}
 
 /* ---------- portal ---------- */
-let VIEW='beranda';const VIEWS=['beranda','simulasi','optimasi','pustaka','panduan'];
+let VIEW='beranda';const VIEWS=['beranda','simulasi','optimasi','pustaka','panduan','akses'];
 function route(){const h=location.hash.slice(1);VIEW=VIEWS.includes(h)?h:'beranda';
  for(const v of VIEWS)$('v-'+v).classList.toggle('on',v===VIEW);
  for(const a of $('nav').children){if(a.getAttribute('href')==='#'+VIEW)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ if(VIEW==='akses')loadUsers();
  if(VIEW==='simulasi'||VIEW==='beranda')setTimeout(()=>{if(R)compute()},0);window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 function drawHero(o){const hc=$('hc');if(!hc||!hc.clientWidth)return;const[W,H,d]=fit(hc),c=hc.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#0a1230';c.fillRect(0,0,W,H);
@@ -420,38 +455,61 @@ $('bcp').addEventListener('click',async()=>{try{await navigator.clipboard.writeT
 const NUMK=CTL.filter(c=>c.length===6).map(c=>c);
 function cleanP(x){const o={...DEF};if(!x||typeof x!=='object')return o;for(const c of NUMK){const v=+x[c[0]];if(Number.isFinite(v))o[c[0]]=Math.min(c[4],Math.max(c[3],v))}
  if(['vertical','horizontal','combo'].includes(x.cfg))o.cfg=x.cfg;if(['fh','fv','rd'].includes(x.noz))o.noz=x.noz;o.stag=x.stag?1:0;return o}
-let db=null,usr=null,me=null,canEd=false,LIB=[],shared=false;
+const API=window.PORTAL_API||'';
+let ME=null,TOK='',LIB=[],shared=false;try{TOK=localStorage.getItem('pcsimtok')||''}catch(e){}
 const lsLib=()=>{try{return JSON.parse(localStorage.getItem('pcsimlib')||'[]')}catch(e){return[]}};
+async function api(a,x={}){let r;try{r=await (await fetch(API,{method:'POST',body:JSON.stringify({a,token:TOK,...x})})).json()}catch(e){r={ok:false,err:'Tidak bisa terhubung ke server. Periksa koneksi internet.'}}
+ if(r.auth){logout(true)}return r}
 function setLib(arr){LIB=arr.filter(d=>d&&typeof d==='object').sort((a,b)=>(+b.at||0)-(+a.at||0));renderLib()}
-async function renderLib(){const q=$('q').value.trim().toLowerCase(),L=LIB.filter(d=>!q||[d.name,d.prod,d.line].join(' ').toLowerCase().includes(q));
- let names={};if(shared&&usr){try{names=await usr.profiles([...new Set(L.map(d=>d.by).filter(Boolean))])||{}}catch(e){}}
+function renderLib(){const q=$('q').value.trim().toLowerCase(),L=LIB.filter(d=>!q||[d.name,d.prod,d.line,d.by].join(' ').toLowerCase().includes(q));
  const dt=t=>{const d=new Date(+t);return isNaN(d)?'':d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
- $('lib').innerHTML=L.length?L.map(d=>{const m=d.m||{},p=cleanP(d.p),mine=!shared||d.by===me||canEd;return `<article class="it"><h3>${esc(d.name)}</h3>
-  <div class="m">${d.prod?`<span>${esc(d.prod)}</span>`:''}${d.line?`<span>${esc(d.line)}</span>`:''}<span>${esc(dt(d.at))}</span>${shared?`<span>oleh ${esc(names[d.by]?.name||'anggota tim')}</span>`:''}</div>
+ $('lib').innerHTML=L.length?L.map(d=>{const m=d.m||{},p=cleanP(d.p),mine=!shared||(ME&&(d.by===ME.email||ME.peran==='admin'));return `<article class="it"><h3>${esc(d.name)}</h3>
+  <div class="m">${d.prod?`<span>${esc(d.prod)}</span>`:''}${d.line?`<span>${esc(d.line)}</span>`:''}<span>${esc(dt(d.at))}</span>${shared&&d.by?`<span>oleh ${esc(d.by)}</span>`:''}</div>
   <div class="m"><span class="q" style="color:var(--acc)">${esc(n1(+m.ins||0,0))}%</span><span>dalam spek<br><b>CoV ${esc(n1(+m.cov||0))}%</b></span><span>DFT<br><b>${esc(n1(+m.m||0,0))} µm</b></span></div>
   <div class="note">${esc(sumText(p))}</div>${d.note?`<div class="note">“${esc(d.note)}”</div>`:''}
   <div class="acts"><button class="pri" data-ld="${esc(d.id)}">Muat ke simulator</button>${mine?`<button data-del="${esc(d.id)}">Hapus</button>`:''}</div></article>`}).join('')
   :`<p class="mut">${LIB.length?'Tidak ada setelan yang cocok.':'Belum ada setelan tersimpan. Atur simulator, lalu simpan setelan pertama di atas.'}</p>`;
  $('rec').innerHTML=LIB.length?LIB.slice(0,4).map(d=>`<li><a href="#pustaka">${esc(d.name)}</a><span>${esc(n1(+(d.m||{}).ins||0,0))}% spek</span></li>`).join(''):'<li class="mut">Belum ada setelan tersimpan.</li>'}
 $('q').addEventListener('input',renderLib);
+async function loadLib(){if(!shared){setLib(lsLib());return}$('libst').textContent='Memuat pustaka…';const r=await api('list');
+ if(r.ok){setLib(r.items||[]);$('libst').textContent='Pustaka bersama: tersimpan di Google Sheet dan terlihat oleh semua pengguna yang diberi akses.'}else $('libst').textContent=r.err||'Gagal memuat.'}
 $('lib').addEventListener('click',async e=>{const ld=e.target.dataset.ld,del=e.target.dataset.del;
  if(ld){const d=LIB.find(x=>x.id===ld);if(!d)return;P=cleanP(d.p);changed(1);$('loaded').style.display='block';$('loaded').textContent='Dimuat dari pustaka: '+String(d.name||'');location.hash='simulasi'}
  if(del){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Yakin hapus?';return}
-  try{if(shared)await db.collection('setups').doc(del).delete();else{const a=lsLib().filter(x=>x.id!==del);localStorage.setItem('pcsimlib',JSON.stringify(a));setLib(a)}}catch(err){$('libst').textContent='Gagal menghapus: Anda mungkin tidak punya izin.'}}});
+  if(shared){e.target.disabled=true;const r=await api('del',{id:del});if(!r.ok)$('libst').textContent=r.err;loadLib()}else{const a=lsLib().filter(x=>x.id!==del);try{localStorage.setItem('pcsimlib',JSON.stringify(a))}catch(err){}setLib(a)}}});
 $('sf').addEventListener('submit',async e=>{e.preventDefault();if(!R)return;const name=$('f_n').value.trim();if(!name)return;
  const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),doc={name,prod:$('f_p').value.trim(),line:$('f_l').value.trim(),note:$('f_c').value.trim(),at:Date.now(),p:{...P},m:{ins:+R.st.ins.toFixed(1),cov:+R.st.cov.toFixed(1),m:+R.st.m.toFixed(1)}};
- $('sb').disabled=true;$('sb').textContent='Menyimpan…';
- try{if(shared){doc.by=me;await db.collection('setups').doc(id).set(doc)}else{const a=[{id,...doc},...lsLib()];localStorage.setItem('pcsimlib',JSON.stringify(a));setLib(a)}
-  $('sf').reset();$('sb').textContent='Tersimpan'}catch(err){$('sb').textContent='Gagal';$('libst').textContent='Tidak bisa menyimpan: minta pemilik memberi Anda peran Contributor.'}
- setTimeout(()=>{$('sb').disabled=false;$('sb').textContent='Simpan ke pustaka'},1800)});
-function localMode(msg){shared=false;$('libst').textContent=msg;setLib(lsLib())}
-(async()=>{if(!window.claude?.use){localMode('Mode mandiri: setelan disimpan di browser ini saja.');return}
- const tm2=setTimeout(()=>{if(!shared)localMode('Pustaka bersama belum tersambung; sementara setelan disimpan di browser ini.')},10000);
- try{db=await window.claude.use('db');usr=await window.claude.use('user')}catch(e){db=null}
- if(!db){clearTimeout(tm2);localMode('Masuk ke Claude untuk memakai pustaka bersama; sementara setelan disimpan di browser ini.');return}
- try{me=await usr?.id?.();canEd=!!(await usr?.canEdit?.())}catch(e){}
- db.collection('setups').orderBy('at','desc').limit(300).onSnapshot(snap=>{clearTimeout(tm2);shared=true;$('libst').textContent='Pustaka bersama: setelan di sini terlihat oleh semua orang yang membuka portal.';setLib(snap.docs.map(d=>({...d.data(),id:d.id})))},
-  err=>{clearTimeout(tm2);localMode('Pustaka bersama tidak bisa dibaca; sementara setelan disimpan di browser ini.')})})();
+ $('sb').disabled=true;$('sb').textContent='Menyimpan…';let ok=true;
+ if(shared){const r=await api('save',{d:doc});ok=r.ok;if(!ok)$('libst').textContent=r.err;else loadLib()}else{try{const a=[{id,...doc},...lsLib()];localStorage.setItem('pcsimlib',JSON.stringify(a));setLib(a)}catch(err){ok=false}}
+ if(ok)$('sf').reset();$('sb').textContent=ok?'Tersimpan':'Gagal';setTimeout(()=>{$('sb').disabled=false;$('sb').textContent='Simpan ke pustaka'},1800)});
+/* login & akses */
+function gate(show){$('gate').hidden=!show;document.body.style.overflow=show?'hidden':''}
+function applyMe(){$('who').hidden=!ME;$('whon').textContent=ME?(ME.nama||ME.email)+' · '+ME.peran:'';$('nav-akses').hidden=!(ME&&ME.peran==='admin');
+ const ro=ME&&ME.peran==='pembaca';$('sfc').hidden=!!ro;$('rodesc').hidden=!ro}
+async function logout(expired){if(!expired&&TOK)api('logout');TOK='';ME=null;try{localStorage.removeItem('pcsimtok')}catch(e){}applyMe();$('g_msg').textContent=expired?'Sesi berakhir. Silakan masuk lagi.':'';$('g2').hidden=true;$('g1').hidden=false;gate(true)}
+$('g1').addEventListener('submit',async e=>{e.preventDefault();const em=$('g_em').value.trim();if(!em)return;$('g_b1').disabled=true;$('g_msg').textContent='Mengirim kode…';
+ const r=await api('code',{email:em});$('g_b1').disabled=false;
+ if(r.ok){$('g1').hidden=true;$('g2').hidden=false;$('g_msg').textContent='Kode 6 digit sudah dikirim ke '+em+'. Periksa juga folder spam.';$('g_cd').focus()}else $('g_msg').textContent=r.err||'Gagal mengirim kode.'});
+$('g2').addEventListener('submit',async e=>{e.preventDefault();$('g_b2').disabled=true;const r=await api('verify',{email:$('g_em').value.trim(),code:$('g_cd').value.trim()});$('g_b2').disabled=false;
+ if(r.ok){TOK=r.token;ME=r.me;try{localStorage.setItem('pcsimtok',TOK)}catch(err){}$('g_cd').value='';$('g_msg').textContent='';applyMe();gate(false);loadLib();if(VIEW==='akses')loadUsers()}else $('g_msg').textContent=r.err||'Gagal masuk.'});
+$('g_back').addEventListener('click',()=>{$('g2').hidden=true;$('g1').hidden=false;$('g_msg').textContent=''});
+$('bout').addEventListener('click',()=>logout(false));
+async function loadUsers(){if(!ME||ME.peran!=='admin'){$('ulist').innerHTML='<p class="mut">Halaman ini khusus admin.</p>';return}
+ $('ust').textContent='Memuat…';const r=await api('users');if(!r.ok){$('ust').textContent=r.err;return}
+ $('ust').textContent=r.users.length+' email terdaftar.';if(r.sheet&&/^https:\/\//.test(r.sheet)){$('ush').href=r.sheet;$('ush').hidden=false}
+ $('ulist').innerHTML=r.users.map(u=>`<div class="urow" data-em="${esc(u.email)}"><div><b>${esc(u.email)}</b><span class="mut">${esc(u.nama)}</span></div>
+  <select class="u_r" aria-label="Peran ${esc(u.email)}">${['admin','kontributor','pembaca'].map(p=>`<option ${p===u.peran?'selected':''}>${p}</option>`).join('')}</select>
+  <label class="chk" style="margin:0"><input type="checkbox" class="u_a" ${u.aktif?'checked':''}> aktif</label>
+  ${u.email===ME.email?'<span class="mut" style="font-size:13px">Anda</span>':'<button class="u_d">Hapus</button>'}</div>`).join('')}
+$('ulist').addEventListener('change',async e=>{const row=e.target.closest('.urow');if(!row)return;$('ust').textContent='Menyimpan…';
+ const r=await api('setUser',{email:row.dataset.em,peran:row.querySelector('.u_r').value,aktif:row.querySelector('.u_a').checked});$('ust').textContent=r.ok?'Tersimpan.':r.err;if(!r.ok)loadUsers()});
+$('ulist').addEventListener('click',async e=>{if(!e.target.classList.contains('u_d'))return;if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Yakin?';return}
+ const r=await api('delUser',{email:e.target.closest('.urow').dataset.em});$('ust').textContent=r.ok?'Dihapus.':r.err;loadUsers()});
+$('uf').addEventListener('submit',async e=>{e.preventDefault();$('u_b').disabled=true;$('ust').textContent='Menambahkan…';
+ const r=await api('setUser',{email:$('u_em').value.trim(),nama:$('u_nm').value.trim(),peran:$('u_pr').value,aktif:true,notify:$('u_nt').checked});$('u_b').disabled=false;
+ if(r.ok){$('uf').reset();$('u_nt').checked=true;loadUsers()}else $('ust').textContent=r.err});
+(async()=>{if(!API){$('libst').textContent='Mode mandiri: setelan disimpan di browser ini saja.';setLib(lsLib());return}
+ shared=true;gate(!TOK);if(!TOK)return;const r=await api('me');if(r.ok){ME=r.me;applyMe();gate(false);loadLib()}})();
 
 /* ---------- wiring ---------- */
 let tm=0;function changed(re){syncCtl();buildLut();save();restart();clearTimeout(tm);tm=setTimeout(compute,re?0:150)}

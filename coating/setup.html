@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasang backend portal coating</title>
+<style>body{margin:0;background:#0b1433;color:#e9edff;font:16px/1.6 system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:24px 16px}h1{font-size:32px;line-height:1.1}
+ol li{margin-bottom:12px}b{color:#f7e463}a{color:#f7e463}pre{background:#111c45;border:1px solid #2a3a7a;border-radius:10px;padding:12px;overflow:auto;max-height:260px;font-size:13px}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:10px;border:0;background:#f7e463;color:#14183a;cursor:pointer}</style></head><body><main>
+<h1>Pasang backend portal (sekali saja, ±3 menit, pakai laptop)</h1>
+<ol>
+<li>Klik <b>Salin kode</b> di bawah.</li>
+<li>Buka <a href="https://docs.google.com/spreadsheets/d/1Glp3gHcVoYMmTR8Bmxj0thJ58mft6lBHmadrR5FCZ8A/edit" target="_blank" rel="noopener">Google Sheet "Portal Coating - Akses dan Setelan"</a>, lalu menu <b>Ekstensi → Apps Script</b>.</li>
+<li>Hapus isi editor, tempel kode, tekan <b>Ctrl+S</b>.</li>
+<li>Klik <b>Terapkan → Deployment baru</b> → ikon roda gigi → <b>Aplikasi web</b>. Jalankan sebagai: <b>Saya</b>. Yang memiliki akses: <b>Siapa saja</b>. Klik <b>Terapkan</b>.</li>
+<li>Klik <b>Izinkan akses</b>, pilih akun Anda, lalu <b>Lanjutan → Buka (tidak aman)</b> → <b>Izinkan</b>. Peringatan ini muncul karena skrip buatan sendiri, bukan aplikasi publik.</li>
+<li>Salin <b>URL aplikasi web</b> (berakhiran <code>/exec</code>) dan kirim ke Claude di chat.</li>
+</ol>
+<p><button id="cp">Salin kode</button> <span id="st"></span></p>
+<pre id="code">/**
+ * Backend Portal Simulasi Powder Coating
+ * Data: Google Sheet &quot;Portal Coating - Akses dan Setelan&quot;
+ *  - tab &quot;Akses&quot;   : email, nama, peran (admin / kontributor / pembaca), aktif, ditambahkan
+ *  - tab &quot;Setelan&quot; : pustaka setelan bersama
+ * Masuk memakai kode 6 digit yang dikirim ke email terdaftar.
+ */
+const SHEET_ID = &#x27;1Glp3gHcVoYMmTR8Bmxj0thJ58mft6lBHmadrR5FCZ8A&#x27;;
+const PORTAL_URL = &#x27;https://nosusiwi.github.io/coating/&#x27;;
+const SES_DAYS = 30;
+const HA = [&#x27;email&#x27;, &#x27;nama&#x27;, &#x27;peran&#x27;, &#x27;aktif&#x27;, &#x27;ditambahkan&#x27;];
+const HS = [&#x27;id&#x27;, &#x27;nama&#x27;, &#x27;produk&#x27;, &#x27;lini&#x27;, &#x27;catatan&#x27;, &#x27;waktu&#x27;, &#x27;oleh&#x27;, &#x27;params&#x27;, &#x27;dalam_spek_persen&#x27;, &#x27;cov_persen&#x27;, &#x27;dft_um&#x27;];
+
+function doGet() { return out({ ok: true, app: &#x27;portal-coating&#x27; }); }
+
+function doPost(e) {
+  let r;
+  try { r = route(JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) || &#x27;{}&#x27;)); }
+  catch (err) {
+    const m = String((err &amp;&amp; err.message) || err);
+    r = m === &#x27;AUTH&#x27; ? { ok: false, auth: true, err: &#x27;Sesi berakhir. Silakan masuk lagi.&#x27; }
+      : m === &#x27;ADMIN&#x27; ? { ok: false, err: &#x27;Hanya admin yang bisa melakukan ini.&#x27; }
+      : { ok: false, err: m };
+  }
+  return out(r);
+}
+
+/** Jalankan sekali dari editor untuk menyiapkan sheet dan memberi izin. */
+function setup() { users(); sh(&#x27;Setelan&#x27;, HS); Logger.log(&#x27;Siap: &#x27; + ss().getUrl()); }
+
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function ss() { return SpreadsheetApp.openById(SHEET_ID); }
+function sh(name, head) {
+  const s = ss();
+  let t = s.getSheetByName(name);
+  if (!t) {
+    t = s.insertSheet(name);
+    t.appendRow(head); t.setFrozenRows(1);
+    t.getRange(1, 1, 1, head.length).setFontWeight(&#x27;bold&#x27;);
+    const def = s.getSheets().find(x =&gt; /^(Sheet|Sheet1|Lembar1|Lembar 1)$/i.test(x.getName()) &amp;&amp; x.getLastRow() === 0);
+    if (def &amp;&amp; s.getSheets().length &gt; 1) s.deleteSheet(def);
+  }
+  return t;
+}
+const cut = (v, n) =&gt; String(v == null ? &#x27;&#x27; : v).slice(0, n);
+const norm = e =&gt; String(e || &#x27;&#x27;).trim().toLowerCase();
+const pub = u =&gt; ({ email: u.email, nama: u.nama, peran: u.peran });
+
+function users() {
+  const t = sh(&#x27;Akses&#x27;, HA), v = t.getDataRange().getValues();
+  if (v.length &lt; 2) {
+    t.appendRow([norm(Session.getEffectiveUser().getEmail()), &#x27;Pemilik&#x27;, &#x27;admin&#x27;, true, new Date()]);
+    return users();
+  }
+  return v.slice(1).map((r, i) =&gt; ({
+    row: i + 2, email: norm(r[0]), nama: String(r[1] || &#x27;&#x27;),
+    peran: [&#x27;admin&#x27;, &#x27;kontributor&#x27;, &#x27;pembaca&#x27;].indexOf(String(r[2]).toLowerCase()) &gt;= 0 ? String(r[2]).toLowerCase() : &#x27;pembaca&#x27;,
+    aktif: r[3] === true || String(r[3]).toUpperCase() === &#x27;TRUE&#x27;
+  })).filter(u =&gt; u.email);
+}
+function find(email) { email = norm(email); return users().find(u =&gt; u.email === email &amp;&amp; u.aktif); }
+function auth(token) {
+  if (!token) throw new Error(&#x27;AUTH&#x27;);
+  const p = PropertiesService.getScriptProperties(), v = p.getProperty(&#x27;t_&#x27; + token);
+  if (!v) throw new Error(&#x27;AUTH&#x27;);
+  const o = JSON.parse(v);
+  if (o.exp &lt; Date.now()) { p.deleteProperty(&#x27;t_&#x27; + token); throw new Error(&#x27;AUTH&#x27;); }
+  const u = find(o.email);
+  if (!u) throw new Error(&#x27;AUTH&#x27;);
+  return u;
+}
+function admin(token) { const u = auth(token); if (u.peran !== &#x27;admin&#x27;) throw new Error(&#x27;ADMIN&#x27;); return u; }
+function cleanup() {
+  const p = PropertiesService.getScriptProperties(), all = p.getProperties(), now = Date.now();
+  Object.keys(all).forEach(k =&gt; { if (k.indexOf(&#x27;t_&#x27;) === 0) { try { if (JSON.parse(all[k]).exp &lt; now) p.deleteProperty(k); } catch (e) { p.deleteProperty(k); } } });
+}
+function safeJ(s) { try { return JSON.parse(s); } catch (e) { return {}; } }
+
+function route(q) {
+  switch (q.a) {
+    case &#x27;code&#x27;: {
+      const u = find(q.email);
+      if (!u) return { ok: false, err: &#x27;Email ini belum diberi akses. Hubungi admin portal.&#x27; };
+      const c = CacheService.getScriptCache(), k = &#x27;o_&#x27; + u.email;
+      if (c.get(k + &#x27;_w&#x27;)) return { ok: false, err: &#x27;Tunggu 1 menit sebelum meminta kode lagi.&#x27; };
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      c.put(k, JSON.stringify({ code: code, n: 0 }), 600); c.put(k + &#x27;_w&#x27;, &#x27;1&#x27;, 60);
+      MailApp.sendEmail({
+        to: u.email, subject: &#x27;Kode masuk Portal Simulasi Powder Coating: &#x27; + code,
+        body: &#x27;Kode masuk Anda: &#x27; + code + &#x27;\n\nBerlaku 10 menit. Abaikan email ini jika Anda tidak memintanya.\n\n&#x27; + PORTAL_URL
+      });
+      return { ok: true };
+    }
+    case &#x27;verify&#x27;: {
+      const u = find(q.email);
+      if (!u) return { ok: false, err: &#x27;Email ini belum diberi akses.&#x27; };
+      const c = CacheService.getScriptCache(), k = &#x27;o_&#x27; + u.email, v = c.get(k);
+      if (!v) return { ok: false, err: &#x27;Kode kedaluwarsa. Minta kode baru.&#x27; };
+      const o = JSON.parse(v);
+      if (o.n &gt;= 5) { c.remove(k); return { ok: false, err: &#x27;Terlalu banyak percobaan. Minta kode baru.&#x27; }; }
+      if (String(q.code || &#x27;&#x27;).trim() !== o.code) { o.n++; c.put(k, JSON.stringify(o), 600); return { ok: false, err: &#x27;Kode salah.&#x27; }; }
+      c.remove(k);
+      const tok = Utilities.getUuid().replace(/-/g, &#x27;&#x27;) + Utilities.getUuid().replace(/-/g, &#x27;&#x27;);
+      PropertiesService.getScriptProperties().setProperty(&#x27;t_&#x27; + tok, JSON.stringify({ email: u.email, exp: Date.now() + SES_DAYS * 864e5 }));
+      if (Math.random() &lt; 0.2) cleanup();
+      return { ok: true, token: tok, me: pub(u) };
+    }
+    case &#x27;me&#x27;: return { ok: true, me: pub(auth(q.token)) };
+    case &#x27;logout&#x27;: if (q.token) PropertiesService.getScriptProperties().deleteProperty(&#x27;t_&#x27; + q.token); return { ok: true };
+    case &#x27;list&#x27;: {
+      auth(q.token);
+      const v = sh(&#x27;Setelan&#x27;, HS).getDataRange().getValues().slice(1);
+      return { ok: true, items: v.filter(r =&gt; r[0]).map(r =&gt; ({
+        id: String(r[0]), name: String(r[1]), prod: String(r[2]), line: String(r[3]), note: String(r[4]),
+        at: r[5] instanceof Date ? r[5].getTime() : (+r[5] || 0), by: String(r[6]), p: safeJ(r[7]),
+        m: { ins: +r[8] || 0, cov: +r[9] || 0, m: +r[10] || 0 }
+      })).reverse() };
+    }
+    case &#x27;save&#x27;: {
+      const u = auth(q.token);
+      if (u.peran === &#x27;pembaca&#x27;) return { ok: false, err: &#x27;Peran Anda pembaca: hanya bisa melihat dan memuat setelan.&#x27; };
+      const d = q.d || {}, m = d.m || {};
+      if (!String(d.name || &#x27;&#x27;).trim()) return { ok: false, err: &#x27;Nama setelan wajib diisi.&#x27; };
+      const lock = LockService.getScriptLock(); lock.waitLock(10000);
+      try {
+        sh(&#x27;Setelan&#x27;, HS).appendRow([Utilities.getUuid(), cut(d.name, 60), cut(d.prod, 60), cut(d.line, 40), cut(d.note, 300), new Date(), u.email,
+          JSON.stringify(d.p || {}).slice(0, 3000), +m.ins || 0, +m.cov || 0, +m.m || 0]);
+      } finally { lock.releaseLock(); }
+      return { ok: true };
+    }
+    case &#x27;del&#x27;: {
+      const u = auth(q.token), t = sh(&#x27;Setelan&#x27;, HS), v = t.getDataRange().getValues();
+      for (let i = v.length - 1; i &gt;= 1; i--) if (String(v[i][0]) === String(q.id)) {
+        if (u.peran !== &#x27;admin&#x27; &amp;&amp; norm(v[i][6]) !== u.email) return { ok: false, err: &#x27;Hanya pembuat setelan atau admin yang bisa menghapus.&#x27; };
+        t.deleteRow(i + 1); return { ok: true };
+      }
+      return { ok: false, err: &#x27;Setelan tidak ditemukan.&#x27; };
+    }
+    case &#x27;users&#x27;: admin(q.token); return { ok: true, users: users().map(u =&gt; ({ email: u.email, nama: u.nama, peran: u.peran, aktif: u.aktif })), sheet: ss().getUrl() };
+    case &#x27;setUser&#x27;: {
+      const me = admin(q.token), em = norm(q.email);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return { ok: false, err: &#x27;Format email tidak valid.&#x27; };
+      const peran = [&#x27;admin&#x27;, &#x27;kontributor&#x27;, &#x27;pembaca&#x27;].indexOf(q.peran) &gt;= 0 ? q.peran : &#x27;pembaca&#x27;, aktif = q.aktif !== false;
+      if (em === me.email &amp;&amp; (peran !== &#x27;admin&#x27; || !aktif)) return { ok: false, err: &#x27;Anda tidak bisa mencabut akses admin Anda sendiri.&#x27; };
+      const t = sh(&#x27;Akses&#x27;, HA), u = users().find(x =&gt; x.email === em);
+      if (u) t.getRange(u.row, 2, 1, 3).setValues([[q.nama != null ? cut(q.nama, 60) : u.nama, peran, aktif]]);
+      else {
+        t.appendRow([em, cut(q.nama, 60), peran, aktif, new Date()]);
+        if (q.notify !== false &amp;&amp; aktif) MailApp.sendEmail({
+          to: em, subject: &#x27;Anda diberi akses Portal Simulasi Powder Coating&#x27;,
+          body: &#x27;Halo&#x27; + (q.nama ? &#x27; &#x27; + cut(q.nama, 60) : &#x27;&#x27;) + &#x27;,\n\n&#x27; + me.email + &#x27; memberi Anda akses sebagai &#x27; + peran +
+            &#x27;.\nBuka &#x27; + PORTAL_URL + &#x27; lalu masuk dengan email ini; kode masuk akan dikirim ke kotak masuk Anda.&#x27;
+        });
+      }
+      return { ok: true };
+    }
+    case &#x27;delUser&#x27;: {
+      const me = admin(q.token), em = norm(q.email);
+      if (em === me.email) return { ok: false, err: &#x27;Anda tidak bisa menghapus akun Anda sendiri.&#x27; };
+      const u = users().find(x =&gt; x.email === em);
+      if (u) sh(&#x27;Akses&#x27;, HA).deleteRow(u.row);
+      return { ok: true };
+    }
+  }
+  return { ok: false, err: &#x27;Aksi tidak dikenal.&#x27; };
+}
+</pre>
+<script>document.getElementById('cp').onclick=async()=>{const t=document.getElementById('code').textContent;try{await navigator.clipboard.writeText(t);document.getElementById('st').textContent='Tersalin'}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('code'));getSelection().removeAllRanges();getSelection().addRange(r);document.getElementById('st').textContent='Kode sudah diblok, tekan Ctrl+C'}}</script>
+</main></body></html>
