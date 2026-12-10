@@ -102,7 +102,7 @@ a{color:var(--acc)}
 <header class="band" style="padding-bottom:12px"><p id="loaded" class="mut" style="margin:0 0 8px;display:none"></p><div class="wrap top">
  <div><h1>Simulator coverage powder coating</h1>
  <p>Atur gun, reciprocator dan conveyor. Animasi menunjukkan lintasan semprot dan ketebalan film (DFT) yang terbentuk; panel kanan menghitung keseragaman dan setelan optimal.</p></div>
- <div class="pre" id="pre"><button data-p="v">Vertikal 4 gun</button><button data-p="h">Horizontal 3 gun</button><button data-p="c">Kombinasi 3×2</button><button data-p="r">Reset</button><button id="bcp">Salin ringkasan</button><a href="#pustaka" class="tile" style="padding:0 16px;min-height:44px;display:flex;align-items:center;border-radius:10px" id="bsv">Simpan ke pustaka</a></div>
+ <div class="pre" id="pre"><button data-p="v">Vertikal 4 gun</button><button data-p="h">Horizontal 3 gun</button><button data-p="c">Kombinasi 3×2</button><button data-p="r">Reset</button><button id="bba">Jadikan kondisi aktual</button><button id="bcp">Salin ringkasan</button><a href="#pustaka" class="tile" style="padding:0 16px;min-height:44px;display:flex;align-items:center;border-radius:10px" id="bsv">Simpan ke pustaka</a></div>
 </div></header>
 
 <style>
@@ -143,7 +143,7 @@ svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mut)}
   <div class="fig"><canvas id="cv" aria-label="Animasi tampak depan booth: benda bergerak di conveyor, gun naik turun menyemprot"></canvas></div>
   <div class="bar">
    <button id="bp" class="pri" style="min-width:96px">Jeda</button><button id="br">Ulang</button>
-   <select id="sp" aria-label="Kecepatan animasi"><option value="1">×1 waktu nyata</option><option value="4">×4</option><option value="10" selected>×10</option><option value="25">×25</option></select>
+   <select id="sp" aria-label="Kecepatan animasi"><option value="1" selected>×1 waktu nyata</option><option value="4">×4</option><option value="10">×10</option><option value="25">×25</option></select>
    <span class="clock" id="clk"></span>
   </div>
   <div class="kpi" id="kpi"></div>
@@ -216,6 +216,23 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
  </div>
  <div class="prog"><div id="opg"></div></div>
  <div class="scroll"><table><thead><tr><th>Setelan</th><th>Gun m/s</th><th>Langkah mm</th><th>Jarak mm</th><th>Antar gun mm</th><th>Conveyor m/min</th><th>Debit g/min/gun</th><th>Dalam spek</th><th>CoV</th><th>Powder g/benda</th><th></th></tr></thead><tbody id="ot"><tr><td colspan="11" class="mut" style="text-align:left">Tekan “Jalankan optimasi”. Butuh beberapa detik.</td></tr></tbody></table></div>
+<style>
+.cmaps{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:12px 0 18px}
+@media(max-width:600px){.cmaps{grid-template-columns:minmax(0,1fr)}}
+.cm h3{font-size:19px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cm h3 span{font:500 13px "Red Hat Text",sans-serif;padding:2px 8px;border-radius:20px;background:var(--pan2);color:var(--mut)}
+.cm .big{font:800 clamp(30px,4vw,44px)/1.1 "Red Hat Display",sans-serif;margin-top:8px}.cm .big small{font:500 14px "Red Hat Text",sans-serif;color:var(--mut)}
+.cmc{position:relative;width:100%;border-radius:8px;overflow:hidden;background:#0a1230;margin-top:8px}.cmc canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctab td:nth-child(n+2),.ctab th:nth-child(n+2){text-align:right}.ctab td{white-space:normal}.ctab td:nth-child(n+2){white-space:nowrap}
+@media(max-width:600px){.ctab th,.ctab td{padding:7px 4px;font-size:13px}.ctab td:nth-child(n+2){white-space:normal}}
+.ctab .g{color:var(--ok)}.ctab .b{color:var(--bd)}.ctab tr.chg td{color:var(--acc)}
+.sav{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));margin-top:14px}
+.sav div{background:var(--pan2);border-radius:12px;padding:12px 14px}.sav b{display:block;font:800 clamp(24px,3vw,32px)/1.15 "Red Hat Display",sans-serif;white-space:nowrap}.sav span{color:var(--mut);font-size:14px}
+.cin{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px}.cin label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.cin input{font-size:16px;min-height:44px;width:10em;border-radius:10px;border:1px solid var(--ln);background:var(--pan2);color:var(--ink);padding:0 10px}
+</style>
+<h2 style="margin-top:32px">Aktual vs optimasi</h2>
+<div class="opt"><span class="mut" id="cbase" style="max-width:70ch"></span><button id="bsetb">Jadikan setelan simulator saat ini sebagai kondisi aktual</button></div>
+<div id="cmp"><p class="mut">Jalankan optimasi atau tandai kondisi aktual untuk melihat perbandingan.</p></div>
 </div></section>
 
 </div>
@@ -437,12 +454,13 @@ async function optimize(){if(busy)return;busy=true;$('ob').disabled=true;const B
  const out=[];for(let i=0;i<C.length;i++){const q=C[i],[nx,nz]=dims(q,64),s=mk(q,nx,nz,1,false);s.step(1e12);const u=stats(s.T,q,nx,nz,1),f=q.tgt/u.m,st=stats(s.T,q,nx,nz,f);
   const vcm=q.vc*1000/60,pw=f*nG*(q.L+q.gap)/vcm/60;out.push({q,f,ins:st.ins,cov:st.cov,pw,ok:f>=30&&f<=400&&q.vg<=0.6});
   if(i%20==19){$('opg').style.width=(i/C.length*100)+'%';await new Promise(r=>setTimeout(r,0))}}
+ if(!BASE)setBase(B);
  out.sort((a,b)=>(b.ok-a.ok)||(Math.round(b.ins)-Math.round(a.ins))||(Math.round(a.cov*2)-Math.round(b.cov*2))||(a.pw-b.pw));
  const[nx,nz]=dims(B,64),s0=mk(B,nx,nz,B.flow,false);s0.step(1e12);const c0=stats(s0.T,B,nx,nz,1),pw0=B.flow*nG*(B.L+B.gap)/(B.vc*1000/60)/60;
- const row=(nm,q,f,ins,cov,pw,i,cls)=>`<tr class="${cls}"><td>${nm}</td><td>${n1(q.vg,2)}</td><td>${q.stroke}</td><td>${q.d}</td><td>${r>1?q.dz:'–'}</td><td>${n1(q.vc,2)}</td><td>${n1(f,0)}</td><td>${n1(ins,0)}%</td><td>${n1(cov)}%</td><td>${n1(pw,0)}</td><td>${i>=0?`<button data-i="${i}">Terapkan</button>`:''}</td></tr>`;
+ const row=(nm,q,f,ins,cov,pw,i,cls)=>`<tr class="${cls}"><td>${nm}</td><td>${n1(q.vg,2)}</td><td>${q.stroke}</td><td>${q.d}</td><td>${r>1?q.dz:'–'}</td><td>${n1(q.vc,2)}</td><td>${n1(f,0)}</td><td>${n1(ins,0)}%</td><td>${n1(cov)}%</td><td>${n1(pw,0)}</td><td>${i>=0?`<button data-c="${i}">Bandingkan</button> <button data-i="${i}">Terapkan</button>`:''}</td></tr>`;
  window._opt=out.slice(0,5);
  $('ot').innerHTML=row('Saat ini',B,B.flow,c0.ins,c0.cov,pw0,-1,'')+_opt.map((o,i)=>row(i?`Alternatif ${i}`:'Terbaik',o.q,o.f,o.ins,o.cov,o.pw,i,i?'':'best')).join('')+`<tr><td colspan="11" class="mut" style="text-align:left;white-space:normal">${C.length} kombinasi diuji pada resolusi kasar; nilai setelah diterapkan bisa sedikit berbeda.</td></tr>`;
- $('opg').style.width='100%';busy=false;$('ob').disabled=false}
+ $('opg').style.width='100%';busy=false;if(out[0]){CAND=candOf(out[0]);renderCompare()}$('ob').disabled=false}
 
 /* ---------- portal ---------- */
 let VIEW='beranda';const VIEWS=['beranda','simulasi','optimasi','pustaka','panduan','akses'];
@@ -450,6 +468,7 @@ function route(){const h=location.hash.slice(1);VIEW=VIEWS.includes(h)?h:'berand
  for(const v of VIEWS)$('v-'+v).classList.toggle('on',v===VIEW);
  for(const a of $('nav').children){if(a.getAttribute('href')==='#'+VIEW)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  if(VIEW==='akses')loadUsers();
+ if(VIEW==='optimasi')setTimeout(renderCompare,0);
  if(VIEW==='simulasi'||VIEW==='beranda')setTimeout(()=>{if(R)compute()},0);window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 function navh(){const n=document.querySelector('.nav');document.documentElement.style.setProperty('--navh',(getComputedStyle(n).position==='sticky'?n.offsetHeight:0)+'px')}
@@ -522,6 +541,44 @@ $('uf').addEventListener('submit',async e=>{e.preventDefault();$('u_b').disabled
 (async()=>{if(!API){$('libst').textContent='Mode mandiri: setelan disimpan di browser ini saja.';setLib(lsLib());return}
  shared=true;gate(!TOK);if(!TOK)return;const r=await api('me');if(r.ok){ME=r.me;applyMe();gate(false);loadLib()}})();
 
+/* ---------- aktual vs optimasi ---------- */
+let BASE=null,CAND=null;try{const b=JSON.parse(localStorage.getItem('pcsimbase')||'null');if(b)BASE=cleanP(b)}catch(e){}
+const COST={hrg:60000,jam:8,hari:25};try{Object.assign(COST,JSON.parse(localStorage.getItem('pcsimcost')||'{}'))}catch(e){}
+function setBase(p){BASE={...p};try{localStorage.setItem('pcsimbase',JSON.stringify(BASE))}catch(e){}}
+const candOf=o=>({...o.q,flow:Math.max(30,Math.min(500,Math.round(o.f/10)*10))});
+function met(p){const[nx,nz]=dims(p,160),s=mk(p,nx,nz,p.flow,true);s.step(1e12);const st=stats(s.T,p,nx,nz,1),{r,c}=lay(p),nG=r*c,{wx}=pat(p),vcm=p.vc*1000/60,vgm=p.vg*1000;
+ let tot=0;for(const v of s.T)tot+=v;const onP=tot*p.rho*(p.L/nx)*(p.H/nz)/1e6,spray=p.flow*nG*(p.L+p.gap)/vcm/60,adv=p.stroke>0?vcm*p.stroke/vgm:0,pph=vcm*3600/(p.L+p.gap);
+ const vp=[];for(let j=0;j<nz;j++){let a=0;for(let i=0;i<nx;i++)a+=s.T[j*nx+i];vp.push(a/nx)}
+ return{s,nx,nz,st,vp,E:s.E,nG,yl:onP/spray*100,pass:p.stroke>0?c*wx/adv:0,kgh:p.flow*nG*60/1000,pph,gm2:spray/(p.L*p.H/1e6)}}
+const rp=v=>(v<0?'−':'')+'Rp '+Math.round(Math.abs(v)).toLocaleString('id-ID');
+function renderCompare(){const box=$('cmp');
+ $('cbase').textContent=BASE?'Kondisi aktual: '+sumText(BASE):'Belum ada kondisi aktual. Masukkan setelan lini Anda sekarang di simulator, lalu tekan tombol di samping.';
+ const cand=CAND||P;if(!BASE||!$('v-optimasi').classList.contains('on'))return;
+ const a=met(BASE),b=met(cand),K=[['Luas dalam spek','%',x=>x.st.ins,0,1],['DFT rata-rata','µm',x=>x.st.m,0,0],['DFT minimum','µm',x=>x.st.mn,0,1],['DFT maksimum','µm',x=>x.st.mx,0,-1],['CoV keseragaman','%',x=>x.st.cov,1,-1],['Transfer efficiency','%',x=>x.E*100,0,1],['Powder menempel','%',x=>x.yl,0,1],['Pemakaian powder','g/m²',x=>x.gm2,0,-1],['Powder disemprot','kg/jam',x=>x.kgh,2,-1],['Benda per jam','unit',x=>x.pph,1,1],['Lintasan per titik','×',x=>x.pass,1,1]];
+ const trs=K.map(([l,u,g,d,dir])=>{const va=g(a),vb=g(b),dv=vb-va,cls=!dir||Math.abs(dv)<1e-6?'':(dv*dir>0?'g':'b');return`<tr><td>${l} <span class="mut">${u}</span></td><td>${n1(va,d)}</td><td>${n1(vb,d)}</td><td class="${cls}">${dv>0?'+':''}${n1(dv,d)}</td></tr>`}).join('');
+ const PK=[['cfg','Konfigurasi',v=>CFGN[v]],['rows','Gun per kolom'],['cols','Kolom gun'],['dz','Jarak antar gun','mm'],['dx','Jarak antar kolom','mm'],['stroke','Langkah','mm'],['vg','Kecepatan gun','m/s',v=>n1(v,2)],['d','Jarak gun-benda','mm'],['noz','Nozzle',v=>NOZN[v]],['flow','Debit per gun','g/min'],['vc','Conveyor','m/min',v=>n1(v,2)]];
+ const prs=PK.map(([k,l,u,fm])=>{if(typeof u==='function'){fm=u;u=''}const fa=fm||(v=>v),A=fa(BASE[k]),Bv=fa(cand[k]);return`<tr class="${String(A)!==String(Bv)?'chg':''}"><td>${l}${u&&typeof u==='string'?` <span class="mut">${u}</span>`:''}</td><td>${esc(A)}</td><td>${esc(Bv)}</td></tr>`}).join('');
+ const bln=COST.jam*COST.hari,dkg=(a.kgh-b.kgh)*bln,drp=dkg*COST.hrg,dm2=(a.gm2-b.gm2)/1000*COST.hrg;
+ box.innerHTML=`<div class="cmaps">${[[a,'Kondisi aktual','tersimpan'],[b,'Hasil optimasi',CAND?'kandidat terpilih':'setelan simulator']].map(([m,t,tag],i)=>`<div class="cm card"><h3>${t}<span>${tag}</span></h3>
+  <div class="big" style="color:${i?'var(--acc)':'var(--ink)'}">${n1(m.st.ins,0)}% <small>dalam spek · CoV ${n1(m.st.cov)}%</small></div>
+  <div class="cmc" style="aspect-ratio:${Math.max(1.2,Math.min(4,(i?cand:BASE).L/(i?cand:BASE).H))}"><canvas id="cm_${i}"></canvas></div></div>`).join('')}</div>
+  <div class="two"><div><h3 style="font-size:19px;margin-bottom:6px">Kinerja</h3><div class="scroll"><table class="ctab"><thead><tr><th></th><th>Aktual</th><th>Optimasi</th><th>Selisih</th></tr></thead><tbody>${trs}</tbody></table></div></div>
+  <div><h3 style="font-size:19px;margin-bottom:6px">Parameter yang berubah</h3><div class="scroll"><table class="ctab"><thead><tr><th></th><th>Aktual</th><th>Optimasi</th></tr></thead><tbody>${prs}</tbody></table></div>
+  <h3 style="font-size:19px;margin:16px 0 4px">Profil vertikal</h3><div class="pf" style="height:170px"><svg id="cm_p"></svg></div></div></div>
+  <h3 style="font-size:19px;margin-top:22px">Dampak biaya powder</h3>
+  <div class="cin"><label>Harga powder (Rp/kg)<input id="c_h" type="number" min="0" step="1000" value="${COST.hrg}"></label><label>Jam operasi per hari<input id="c_j" type="number" min="1" max="24" value="${COST.jam}"></label><label>Hari kerja per bulan<input id="c_d" type="number" min="1" max="31" value="${COST.hari}"></label></div>
+  <div class="sav"><div><b style="color:${dkg>=0?'var(--ok)':'var(--bd)'}">${dkg>=0?'':'+'}${n1(Math.abs(dkg),0)} kg</b><span>powder ${dkg>=0?'lebih hemat':'lebih boros'} per bulan</span></div>
+  <div><b style="color:${drp>=0?'var(--ok)':'var(--bd)'}">${rp(Math.abs(drp))}</b><span>${drp>=0?'penghematan':'tambahan biaya'} per bulan, jam operasi sama</span></div>
+  <div><b>${rp(Math.abs(dm2))}</b><span>${dm2>=0?'lebih hemat':'lebih mahal'} per m² dicat</span></div>
+  <div><b>${n1(b.st.ins-a.st.ins,0)} poin</b><span>perubahan luas permukaan dalam spek</span></div></div>
+  <p class="mut" style="font-size:14px">Perhitungan memakai model simulasi pada resolusi sedang. Konfirmasi dengan uji DFT di lini sebelum mengganti setelan produksi.</p>`;
+ [[a,BASE,'cm_0'],[b,cand,'cm_1']].forEach(([m,p,id])=>{const o=document.createElement('canvas');o.width=m.nx;o.height=m.nz;paint(o.getContext('2d'),m.s);const cv2=$(id),[W,H,d]=fit(cv2),c2=cv2.getContext('2d');c2.setTransform(d,0,0,d,0,0);c2.imageSmoothingEnabled=true;c2.drawImage(o,0,0,W,H)});
+ const sv=$('cm_p'),W=sv.clientWidth||300,H=sv.clientHeight||170,l=34,r=8,tp=22,bt=22,mx=Math.max(P.tmax*1.25,...a.vp,...b.vp),X=(i,n)=>l+i/(n-1)*(W-l-r),Y=v=>tp+(1-v/mx)*(H-tp-bt),pth=v=>v.map((y,i)=>(i?'L':'M')+X(i,v.length).toFixed(1)+' '+Y(y).toFixed(1)).join('');
+ sv.innerHTML=`<rect x="${l}" y="${Y(P.tmax)}" width="${W-l-r}" height="${Y(P.tmin)-Y(P.tmax)}" fill="rgba(155,224,143,.12)"/><path d="${pth(a.vp)}" fill="none" stroke="#8a96c8" stroke-width="2" stroke-dasharray="5 4"/><path d="${pth(b.vp)}" fill="none" stroke="#f7e463" stroke-width="2.5"/><text x="${l}" y="14">Aktual (putus-putus) vs optimasi, rata-rata per ketinggian</text><text x="2" y="${Y(P.tgt)+4}">${P.tgt}</text><text x="${l}" y="${H-5}">bawah</text><text x="${W-r}" y="${H-5}" text-anchor="end">atas</text>`}
+$('cmp').addEventListener('change',e=>{const m={c_h:'hrg',c_j:'jam',c_d:'hari'}[e.target.id];if(!m)return;const v=+e.target.value;if(Number.isFinite(v)&&v>=0){COST[m]=v;try{localStorage.setItem('pcsimcost',JSON.stringify(COST))}catch(err){}renderCompare()}});
+$('bsetb').addEventListener('click',()=>{setBase(P);CAND=null;renderCompare();$('bsetb').textContent='Tersimpan sebagai kondisi aktual';setTimeout(()=>$('bsetb').textContent='Jadikan setelan simulator saat ini sebagai kondisi aktual',1800)});
+$('bba').addEventListener('click',()=>{setBase(P);CAND=null;$('bba').textContent='Tersimpan';setTimeout(()=>$('bba').textContent='Jadikan kondisi aktual',1600)});
+
 /* ---------- wiring ---------- */
 let tm=0;function changed(re){syncCtl();buildLut();save();restart();clearTimeout(tm);tm=setTimeout(compute,re?0:150)}
 $('ctl').addEventListener('input',e=>{const id=e.target.id.slice(2);if(!id)return;
@@ -532,7 +589,7 @@ $('pre').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;P=
 $('bp').addEventListener('click',()=>{run=!run;$('bp').textContent=run?'Jeda':'Putar'});
 $('br').addEventListener('click',()=>{restart();run=true;$('bp').textContent='Jeda'});
 $('ob').addEventListener('click',optimize);
-$('ot').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;const o=window._opt[+i];P={...P,vg:o.q.vg,stroke:o.q.stroke,d:o.q.d,dz:o.q.dz,vc:o.q.vc,flow:Math.max(30,Math.min(500,Math.round(o.f/10)*10))};changed(1);location.hash='simulasi'});
+$('ot').addEventListener('click',e=>{const ci=e.target.dataset.c;if(ci!=null){CAND=candOf(window._opt[+ci]);renderCompare();$('cbase').scrollIntoView({behavior:'smooth'});return}const i=e.target.dataset.i;if(i==null)return;const o=window._opt[+i];P={...P,vg:o.q.vg,stroke:o.q.stroke,d:o.q.d,dz:o.q.dz,vc:o.q.vc,flow:Math.max(30,Math.min(500,Math.round(o.f/10)*10))};changed(1);location.hash='simulasi'});
 const ro=new ResizeObserver(()=>{if(R)compute()});ro.observe($('mapc'));
 route();changed(1);renderLib();requestAnimationFrame(loop);
 }
