@@ -106,8 +106,15 @@ a{color:var(--acc)}
 </div></header>
 
 <style>
-.main{display:grid;gap:20px;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.main{display:grid;gap:0 20px;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+.simtop{grid-column:1;grid-row:1}.simrest{grid-column:1;grid-row:2}
+#ctl{grid-column:2;grid-row:1/span 2;position:sticky;top:calc(var(--navh,0px) + 10px);max-height:calc(100dvh - var(--navh,0px) - 20px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+ .simtop,.simrest,#ctl{grid-column:1;grid-row:auto}
+ .simtop{position:sticky;top:var(--navh,0px);z-index:8;background:var(--bg);padding-bottom:8px;box-shadow:0 10px 14px -12px #000}
+ .simtop .fig{height:clamp(160px,26vh,300px)}.simtop .bar{margin-top:6px}.simtop .bar button,.simtop .bar select{min-height:40px}.simtop .clock{font-size:13px}
+ #ctl{position:static;max-height:none;overflow:visible;margin-top:12px}
+ .simrest{order:3;margin-top:8px}}
 .card{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:14px}
 .fig{position:relative;height:clamp(260px,42vw,440px);border-radius:12px;overflow:hidden;background:#0a1230}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -119,7 +126,7 @@ a{color:var(--acc)}
 .kpi b{display:block;font:800 clamp(22px,2.6vw,30px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
 .kpi span{font-size:13px;color:var(--mut)}
 .kpi .big b{color:var(--acc);font-size:clamp(28px,3.4vw,40px)}
-@media(max-width:600px){.kpi{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;grid-template-columns:repeat(3,minmax(0,1fr))}.kpi div:nth-child(n+4){display:none}.kpi b{font-size:20px}.kpi .big b{font-size:24px}}
+@media(max-width:600px){.kpi{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.kpi div:nth-child(n+4){display:none}.kpi b{font-size:20px}.kpi .big b{font-size:24px}}
 .leg{height:12px;border-radius:6px;margin-top:6px}
 .legl{position:relative;height:18px;font-size:13px;color:var(--mut)}
 .legl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
@@ -132,7 +139,7 @@ a{color:var(--acc)}
 svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mut)}
 </style>
 <main class="band" style="padding-top:8px"><div class="wrap main">
- <section>
+ <section class="simtop" id="simtop">
   <div class="fig"><canvas id="cv" aria-label="Animasi tampak depan booth: benda bergerak di conveyor, gun naik turun menyemprot"></canvas></div>
   <div class="bar">
    <button id="bp" class="pri" style="min-width:96px">Jeda</button><button id="br">Ulang</button>
@@ -140,6 +147,8 @@ svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mut)}
    <span class="clock" id="clk"></span>
   </div>
   <div class="kpi" id="kpi"></div>
+ </section>
+ <section class="simrest">
   <div class="leg" id="leg"></div><div class="legl" id="legl"></div>
   <div class="mapw">
    <div><h3>Peta DFT hasil akhir</h3><div class="mapc" id="mapc"><canvas id="mp"></canvas></div><p class="mut" style="font-size:13px;margin:6px 0 0">Tampak depan, conveyor bergerak ke kanan. Tepi 25 mm tidak dihitung.</p></div>
@@ -443,6 +452,8 @@ function route(){const h=location.hash.slice(1);VIEW=VIEWS.includes(h)?h:'berand
  if(VIEW==='akses')loadUsers();
  if(VIEW==='simulasi'||VIEW==='beranda')setTimeout(()=>{if(R)compute()},0);window.scrollTo(0,0)}
 addEventListener('hashchange',route);
+function navh(){const n=document.querySelector('.nav');document.documentElement.style.setProperty('--navh',(getComputedStyle(n).position==='sticky'?n.offsetHeight:0)+'px')}
+addEventListener('resize',navh);navh();
 function drawHero(o){const hc=$('hc');if(!hc||!hc.clientWidth)return;const[W,H,d]=fit(hc),c=hc.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#0a1230';c.fillRect(0,0,W,H);
  const k=Math.min((W-40)/P.L,(H-60)/P.H),w=P.L*k,h=P.H*k,x=(W-w)/2,y=(H-h)/2+10;c.imageSmoothingEnabled=true;c.drawImage(o,x,y,w,h);c.strokeStyle='#c9d1f5';c.strokeRect(x,y,w,h);
  c.fillStyle='#e9edff';c.font=(W<440?'700 13px':'700 15px')+' "Red Hat Text",sans-serif';c.fillText(`Setelan aktif: ${n1(R.st.ins,0)}% dalam spek · CoV ${n1(R.st.cov)}%`,Math.max(8,x),y-10,W-16)}
