@@ -368,10 +368,10 @@ function trNode(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYL
 if(LANG==='en'){document.documentElement.lang='en';document.title=T(document.title);trNode(document.body);
  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else for(const a of m.addedNodes)trNode(a)}}).observe(document.body,{subtree:true,childList:true,characterData:true})}
 
-const DEF={L:2000,H:1200,gap:300,vc:2,cfg:'vertical',rows:4,cols:1,dz:300,dx:500,stag:0,stroke:400,vg:0.4,d:250,noz:'fh',flow:100,tgt:70,tmin:60,tmax:90,rho:1.65,kal:1,tb:0.2,sides:1,shape:'flat',kw:300,kd:50,pf:1};
+const DEF={L:2000,H:1200,gap:300,vc:2,cfg:'vertical',rows:4,cols:1,dz:300,dx:500,stag:0,stroke:400,vg:0.4,d:250,noz:'fh',flow:100,tgt:70,tmin:60,tmax:90,rho:1.65,kal:1,tb:0,sides:1,shape:'flat',kw:300,kd:50,pf:1};
 let P={...DEF};
 try{Object.assign(P,JSON.parse(localStorage.getItem('pcsim1')||'{}'))}catch(e){}
-try{if(localStorage.getItem('pcsimv')!=='2'){if(P.rho===1.5)P.rho=1.65;localStorage.setItem('pcsimv','2')}}catch(e){}
+try{const v=localStorage.getItem('pcsimv');if(v!=='2'&&v!=='3'&&P.rho===1.5)P.rho=1.65;if(v!=='3'){if(P.tb===0.2)P.tb=0;localStorage.setItem('pcsimv','3')}}catch(e){}
 const save=()=>{try{localStorage.setItem('pcsim1',JSON.stringify(P))}catch(e){}};
 const PRE={v:{cfg:'vertical',rows:4,cols:1,dz:300,stroke:400,vg:0.4,d:250,noz:'fh',flow:100,stag:0},h:{cfg:'horizontal',rows:1,cols:3,dx:500,stroke:1100,vg:0.5,d:250,noz:'fh',flow:120,stag:0},c:{cfg:'combo',rows:5,cols:2,dz:250,dx:600,stroke:250,vg:0.4,d:250,noz:'fh',flow:50,stag:0}};
 const CTL=[
