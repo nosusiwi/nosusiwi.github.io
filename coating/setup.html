@@ -23,7 +23,7 @@ const SHEET_ID = &#x27;1Glp3gHcVoYMmTR8Bmxj0thJ58mft6lBHmadrR5FCZ8A&#x27;;
 const PORTAL_URL = &#x27;https://nosusiwi.github.io/coating/&#x27;;
 const SES_DAYS = 30;
 const HA = [&#x27;email&#x27;, &#x27;nama&#x27;, &#x27;peran&#x27;, &#x27;aktif&#x27;, &#x27;ditambahkan&#x27;];
-const HS = [&#x27;id&#x27;, &#x27;nama&#x27;, &#x27;produk&#x27;, &#x27;lini&#x27;, &#x27;catatan&#x27;, &#x27;waktu&#x27;, &#x27;oleh&#x27;, &#x27;params&#x27;, &#x27;dalam_spek_persen&#x27;, &#x27;cov_persen&#x27;, &#x27;dft_um&#x27;];
+const HS = [&#x27;id&#x27;, &#x27;nama&#x27;, &#x27;produk&#x27;, &#x27;lini&#x27;, &#x27;catatan&#x27;, &#x27;waktu&#x27;, &#x27;oleh&#x27;, &#x27;params&#x27;, &#x27;dalam_spek_persen&#x27;, &#x27;cov_persen&#x27;, &#x27;dft_um&#x27;, &#x27;dft_ukur_um&#x27;, &#x27;min_ukur_um&#x27;];
 
 function doGet() { return out({ ok: true, app: &#x27;portal-coating&#x27; }); }
 
@@ -127,20 +127,27 @@ function route(q) {
       return { ok: true, items: v.filter(r =&gt; r[0]).map(r =&gt; ({
         id: String(r[0]), name: String(r[1]), prod: String(r[2]), line: String(r[3]), note: String(r[4]),
         at: r[5] instanceof Date ? r[5].getTime() : (+r[5] || 0), by: String(r[6]), p: safeJ(r[7]),
-        m: { ins: +r[8] || 0, cov: +r[9] || 0, m: +r[10] || 0 }
+        m: { ins: +r[8] || 0, cov: +r[9] || 0, m: +r[10] || 0 }, meas: { m: +r[11] || 0, mn: +r[12] || 0 }
       })).reverse() };
     }
     case &#x27;save&#x27;: {
       const u = auth(q.token);
       if (u.peran === &#x27;pembaca&#x27;) return { ok: false, err: &#x27;Peran Anda pembaca: hanya bisa melihat dan memuat setelan.&#x27; };
-      const d = q.d || {}, m = d.m || {};
+      const d = q.d || {}, m = d.m || {}, me = d.meas || {};
       if (!String(d.name || &#x27;&#x27;).trim()) return { ok: false, err: &#x27;Nama setelan wajib diisi.&#x27; };
       const lock = LockService.getScriptLock(); lock.waitLock(10000);
       try {
         sh(&#x27;Setelan&#x27;, HS).appendRow([Utilities.getUuid(), cut(d.name, 60), cut(d.prod, 60), cut(d.line, 40), cut(d.note, 300), new Date(), u.email,
-          JSON.stringify(d.p || {}).slice(0, 3000), +m.ins || 0, +m.cov || 0, +m.m || 0]);
+          JSON.stringify(d.p || {}).slice(0, 3000), +m.ins || 0, +m.cov || 0, +m.m || 0, +me.m || &#x27;&#x27;, +me.mn || &#x27;&#x27;]);
       } finally { lock.releaseLock(); }
       return { ok: true };
+    }
+    case &#x27;meas&#x27;: {
+      const u = auth(q.token);
+      if (u.peran === &#x27;pembaca&#x27;) return { ok: false, err: &#x27;Peran Anda pembaca: hanya bisa melihat dan memuat setelan.&#x27; };
+      const t = sh(&#x27;Setelan&#x27;, HS), v = t.getDataRange().getValues();
+      for (let i = 1; i &lt; v.length; i++) if (String(v[i][0]) === String(q.id)) { t.getRange(i + 1, 12, 1, 2).setValues([[+q.m || &#x27;&#x27;, +q.mn || &#x27;&#x27;]]); return { ok: true }; }
+      return { ok: false, err: &#x27;Setelan tidak ditemukan.&#x27; };
     }
     case &#x27;del&#x27;: {
       const u = auth(q.token), t = sh(&#x27;Setelan&#x27;, HS), v = t.getDataRange().getValues();
