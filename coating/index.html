@@ -163,7 +163,7 @@ svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mut)}
  legend{font:800 16px "Red Hat Display",sans-serif;padding:0 6px}
  .c{margin-bottom:10px}
  .c label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
- .c output{font-variant-numeric:tabular-nums;color:var(--acc);white-space:nowrap;font-weight:700}
+ .c label{align-items:center}.nv{display:flex;align-items:center;gap:4px;color:var(--acc);font-weight:700;white-space:nowrap}.nv input{width:5.2em;min-height:36px;font-size:16px;font-weight:700;text-align:right;color:var(--acc);background:transparent;border:1px solid transparent;border-radius:8px;padding:0 6px;font-variant-numeric:tabular-nums}.nv input:hover,.nv input:focus{border-color:var(--ln);background:var(--pan2)}.nv input::-webkit-inner-spin-button{display:none}
  input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
  .sel{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}
  .sel select{min-height:44px;font-size:16px;border-radius:10px;background:var(--pan2);border:1px solid var(--ln);padding:0 8px;max-width:60%}
@@ -374,9 +374,9 @@ try{if(localStorage.getItem('pcsimv')!=='2'){if(P.rho===1.5)P.rho=1.65;localStor
 const save=()=>{try{localStorage.setItem('pcsim1',JSON.stringify(P))}catch(e){}};
 const PRE={v:{cfg:'vertical',rows:4,cols:1,dz:300,stroke:400,vg:0.4,d:250,noz:'fh',flow:100,stag:0},h:{cfg:'horizontal',rows:1,cols:3,dx:500,stroke:1100,vg:0.5,d:250,noz:'fh',flow:120,stag:0},c:{cfg:'combo',rows:5,cols:2,dz:250,dx:600,stroke:250,vg:0.4,d:250,noz:'fh',flow:50,stag:0}};
 const CTL=[
-['b','Benda & conveyor'],['L','Panjang benda','cm',30,400,5,.1],['H','Tinggi benda','cm',20,250,5,.1],['gap','Jarak antar benda','cm',0,150,5,.1],['shape'],['kw','Lebar kanal','cm',5,100,1,.1],['kd','Kedalaman kanal','cm',1,20,0.5,.1],['vc','Kecepatan conveyor','m/menit',0.5,8,0.1],
-['g','Susunan gun'],['cfg'],['rows','Gun per kolom (tumpuk vertikal)','',1,8,1],['cols','Kolom gun sepanjang conveyor','',1,4,1],['dz','Jarak antar gun vertikal','cm',10,50,1,.1],['dx','Jarak antar kolom','cm',20,150,5,.1],['stag'],['sides'],
-['r','Gerakan & semprotan'],['stroke','Langkah reciprocator','cm',0,200,5,.1],['vg','Kecepatan gerak gun','m/menit',6,60,1,60],['tb','Waktu berbalik reciprocator','s',0,1,0.05],['d','Jarak gun ke benda','cm',10,40,1,.1],['noz'],['flow','Debit powder per gun','g/min',30,500,5],
+['b','Benda & conveyor'],['L','Panjang benda','cm',30,400,1,.1],['H','Tinggi benda','cm',20,250,1,.1],['gap','Jarak antar benda','cm',0,150,1,.1],['shape'],['kw','Lebar kanal','cm',5,100,1,.1],['kd','Kedalaman kanal','cm',1,20,0.5,.1],['vc','Kecepatan conveyor','m/menit',0.5,8,0.1],
+['g','Susunan gun'],['cfg'],['rows','Gun per kolom (tumpuk vertikal)','',1,8,1],['cols','Kolom gun sepanjang conveyor','',1,4,1],['dz','Jarak antar gun vertikal','cm',10,50,1,.1],['dx','Jarak antar kolom','cm',20,150,1,.1],['stag'],['sides'],
+['r','Gerakan & semprotan'],['stroke','Langkah reciprocator','cm',0,200,1,.1],['vg','Kecepatan gerak gun','m/menit',6,60,1,60],['tb','Waktu berbalik reciprocator','s',0,1,0.05],['d','Jarak gun ke benda','cm',10,40,1,.1],['noz'],['flow','Debit powder per gun','g/min',30,500,5],
 ['s','Spesifikasi & kalibrasi'],['tgt','Target DFT','µm',30,200,5],['tmin','Batas bawah DFT','µm',20,190,5],['tmax','Batas atas DFT','µm',40,250,5],['rho','Berat jenis powder','g/cm³',1.2,2,0.05],['kal','Faktor kalibrasi TE','×',0.3,2,0.01],['pf','Faktor lebar pola','×',0.6,1.6,0.05]];
 const fmt=(v,s)=>s<1?(+v).toFixed(s<0.1?2:(s<1&&String(s).length>3?2:1)).replace('.',','):String(Math.round(v));
 function buildCtl(){let h='',open=false;for(const c of CTL){if(c.length===2){h+=(open?'</fieldset>':'')+`<fieldset><legend>${c[1]}</legend>`;open=true;continue}
@@ -386,11 +386,11 @@ function buildCtl(){let h='',open=false;for(const c of CTL){if(c.length===2){h+=
  else if(k==='sides')h+=`<div class="sel"><label for="i_sides">Sisi booth</label><select id="i_sides"><option value="1">1 sisi</option><option value="2">2 sisi (kiri-kanan)</option></select></div>`;
  else if(k==='noz')h+=`<div class="sel"><label for="i_noz">Nozzle</label><select id="i_noz"><option value="fh">Flat jet, kipas horizontal</option><option value="fv">Flat jet, kipas vertikal</option><option value="rd">Deflector bulat</option></select></div>`;
  else if(k==='stag')h+=`<label class="chk" id="w_stag"><input type="checkbox" id="i_stag"> Kolom selang-seling (stagger ½ jarak)</label>`;
- else h+=`<div class="c" id="w_${k}"><label for="i_${k}"><span>${c[1]}</span><output id="o_${k}"></output></label><input type="range" id="i_${k}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`}
+ else h+=`<div class="c" id="w_${k}"><label for="n_${k}"><span>${c[1]}</span><span class="nv"><input class="num" type="number" inputmode="decimal" step="any" id="n_${k}" min="${c[3]}" max="${c[4]}" aria-label="${c[1]}">${c[2]?`<span>${c[2]}</span>`:''}</span></label><input type="range" id="i_${k}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`}
  $('ctl').innerHTML=h+'</fieldset>'}
 buildCtl();
 const FAC={};for(const c of CTL)if(c.length>=6)FAC[c[0]]=c[6]||1;
-function syncCtl(){for(const c of CTL){if(c.length<6)continue;const k=c[0];$('i_'+k).value=+(P[k]*FAC[k]).toFixed(3);$('o_'+k).textContent=fmt(P[k]*FAC[k],c[5])+(c[2]?' '+c[2]:'')}
+function syncCtl(){for(const c of CTL){if(c.length<6)continue;const k=c[0];$('i_'+k).value=+(P[k]*FAC[k]).toFixed(3);const nv=$('n_'+k);if(document.activeElement!==nv)nv.value=+(P[k]*FAC[k]).toFixed(c[5]<0.1?2:c[5]<1?2:0)}
  $('i_cfg').value=P.cfg;$('i_noz').value=P.noz;$('i_shape').value=P.shape;$('i_sides').value=String(P.sides);$('w_kw').classList.toggle('dis',P.shape!=='kanal');$('w_kd').classList.toggle('dis',P.shape!=='kanal');$('i_stag').checked=!!P.stag;
  $('w_cols').classList.toggle('dis',P.cfg==='vertical');$('w_dx').classList.toggle('dis',P.cfg==='vertical');
  $('w_rows').classList.toggle('dis',P.cfg==='horizontal');$('w_dz').classList.toggle('dis',P.cfg==='horizontal');$('w_stag').classList.toggle('dis',P.cfg!=='combo')}
@@ -716,7 +716,10 @@ $('kout').addEventListener('click',e=>{if(e.target.id!=='kap'||!window._kal)retu
 
 /* ---------- wiring ---------- */
 let tm=0;function changed(re){syncCtl();markPre();buildLut();save();restart();clearTimeout(tm);tm=setTimeout(compute,re?0:150)}
-$('ctl').addEventListener('input',e=>{const id=e.target.id.slice(2);if(!id)return;
+$('ctl').addEventListener('change',e=>{if(!e.target.classList.contains('num'))return;const k=e.target.id.slice(2),c=CTL.find(x=>x[0]===k);if(!c)return;let v=parseFloat(String(e.target.value).replace(',','.'));
+ if(!Number.isFinite(v)){syncCtl();return}v=Math.min(c[4],Math.max(c[3],v));P[k]=v/(FAC[k]||1);if(k==='tmin'&&P.tmin>=P.tgt)P.tgt=P.tmin+5;if(k==='tmax'&&P.tmax<=P.tgt)P.tgt=P.tmax-5;if(k==='tgt'){P.tmin=Math.min(P.tmin,P.tgt-5);P.tmax=Math.max(P.tmax,P.tgt+5)}e.target.blur();changed()});
+$('ctl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('num'))e.target.blur()});
+$('ctl').addEventListener('input',e=>{if(e.target.classList.contains('num'))return;const id=e.target.id.slice(2);if(!id)return;
  if(id==='cfg'||id==='noz'||id==='shape')P[id]=e.target.value;else if(id==='sides')P.sides=+e.target.value;else if(id==='stag')P.stag=e.target.checked?1:0;else P[id]=+e.target.value/(FAC[id]||1);
  if(id==='tmin'&&P.tmin>=P.tgt)P.tgt=P.tmin+5;if(id==='tmax'&&P.tmax<=P.tgt)P.tgt=P.tmax-5;if(id==='tgt'){P.tmin=Math.min(P.tmin,P.tgt-5);P.tmax=Math.max(P.tmax,P.tgt+5)}
  changed()});
