@@ -151,7 +151,7 @@ svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mut)}
  <section class="simrest">
   <div class="leg" id="leg"></div><div class="legl" id="legl"></div>
   <div class="mapw">
-   <div><h3>Peta DFT hasil akhir</h3><div class="mapc" id="mapc"><canvas id="mp"></canvas></div><p class="mut" style="font-size:13px;margin:6px 0 0">Tampak depan, conveyor bergerak ke kanan. Tepi 25 mm tidak dihitung.</p></div>
+   <div><h3>Peta DFT hasil akhir</h3><div class="mapc" id="mapc"><canvas id="mp"></canvas></div><p class="mut" style="font-size:13px;margin:6px 0 0">Tampak depan, conveyor bergerak ke kanan. Tepi 2,5 cm tidak dihitung.</p></div>
    <div><h3>Profil ketebalan</h3><div class="pf"><svg id="pv"></svg></div><div class="pf"><svg id="ph"></svg></div></div>
   </div>
  </section>
@@ -215,7 +215,7 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
   <button class="pri" id="ob">Jalankan optimasi</button>
  </div>
  <div class="prog"><div id="opg"></div></div>
- <div class="scroll"><table><thead><tr><th>Setelan</th><th>Gun m/s</th><th>Langkah mm</th><th>Jarak mm</th><th>Antar gun mm</th><th>Conveyor m/min</th><th>Debit g/min/gun</th><th>Dalam spek</th><th>CoV</th><th>Powder g/benda</th><th></th></tr></thead><tbody id="ot"><tr><td colspan="11" class="mut" style="text-align:left">Tekan “Jalankan optimasi”. Butuh beberapa detik.</td></tr></tbody></table></div>
+ <div class="scroll"><table><thead><tr><th>Setelan</th><th>Gun m/menit</th><th>Langkah cm</th><th>Jarak cm</th><th>Antar gun cm</th><th>Conveyor m/menit</th><th>Debit g/min/gun</th><th>Dalam spek</th><th>CoV</th><th>Powder g/benda</th><th></th></tr></thead><tbody id="ot"><tr><td colspan="11" class="mut" style="text-align:left">Tekan “Jalankan optimasi”. Butuh beberapa detik.</td></tr></tbody></table></div>
 <style>
 .cmaps{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:12px 0 18px}
 @media(max-width:600px){.cmaps{grid-template-columns:minmax(0,1fr)}}
@@ -301,12 +301,12 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
  <ul class="dg">
   <li><i style="background:var(--acc)"></i><div><b>Minimal 2–3 lintasan per titik</b><span>Majunya conveyor selama satu langkah reciprocator harus ≤ ½ lebar pola semprot. Kurang dari itu muncul belang (zebra).</span></div></li>
   <li><i style="background:var(--acc)"></i><div><b>Gun bertumpuk: langkah = jarak antar gun</b><span>Setiap gun mengecat pitanya sendiri. Langkah lebih panjang membuat tengah benda dua kali tersemprot sementara tepi hanya sekali. Pilih jarak ≈ (tinggi benda + ½ pola) ÷ jumlah gun.</span></div></li>
-  <li><i style="background:var(--acc)"></i><div><b>Jarak gun 150–300 mm</b><span>Terlalu dekat: back-ionization, orange peel, risiko percikan. Terlalu jauh: medan elektrostatik melemah, TE turun.</span></div></li>
-  <li><i style="background:var(--acc)"></i><div><b>Kecepatan gun 0,2–0,6 m/s</b><span>Lebih cepat mengaduk awan powder dan menurunkan TE. Naikkan kolom gun bila conveyor dipercepat.</span></div></li>
-  <li><i style="background:var(--acc)"></i><div><b>Gun lewat tepi benda ±50–100 mm</b><span>Memastikan tepi atas dan bawah tebal; lebih dari itu hanya menambah overspray.</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>Jarak gun 15–30 cm</b><span>Terlalu dekat: back-ionization, orange peel, risiko percikan. Terlalu jauh: medan elektrostatik melemah, TE turun.</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>Kecepatan gun 12–36 m/menit</b><span>Lebih cepat mengaduk awan powder dan menurunkan TE. Naikkan kolom gun bila conveyor dipercepat.</span></div></li>
+  <li><i style="background:var(--acc)"></i><div><b>Gun lewat tepi benda ±5–10 cm</b><span>Memastikan tepi atas dan bawah tebal; lebih dari itu hanya menambah overspray.</span></div></li>
  </ul></div>
  <div><h2>Tentang model</h2>
- <p class="mut" style="margin:0 0 10px">Jejak semprot dimodelkan sebagai sebaran Gaussian 2D yang lebarnya bertambah dengan jarak (flat jet horizontal/vertikal atau deflector bulat). Transfer efficiency (TE) memakai kurva empiris: puncak sekitar 220 mm, turun saat terlalu dekat/jauh dan saat gun terlalu cepat. Reciprocator dianggap gelombang segitiga tanpa perlambatan di ujung, sehingga kenyataan cenderung sedikit lebih tebal di ujung langkah.</p>
+ <p class="mut" style="margin:0 0 10px">Jejak semprot dimodelkan sebagai sebaran Gaussian 2D yang lebarnya bertambah dengan jarak (flat jet horizontal/vertikal atau deflector bulat). Transfer efficiency (TE) memakai kurva empiris: puncak sekitar 22 cm, turun saat terlalu dekat/jauh dan saat gun terlalu cepat. Reciprocator dianggap gelombang segitiga tanpa perlambatan di ujung, sehingga kenyataan cenderung sedikit lebih tebal di ujung langkah.</p>
  <p class="mut" style="margin:0">Untuk hasil yang dapat dipakai produksi: ukur DFT pada panel uji dengan setelan saat ini, lalu atur <b>faktor kalibrasi</b> sampai rata-rata simulasi sama dengan hasil ukur. Benda berprofil (sudut dalam, Faraday cage) perlu pengamatan terpisah.</p></div>
 </div></section>
 </div>
@@ -322,9 +322,9 @@ try{Object.assign(P,JSON.parse(localStorage.getItem('pcsim1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('pcsim1',JSON.stringify(P))}catch(e){}};
 const PRE={v:{cfg:'vertical',rows:4,cols:1,dz:300,stroke:400,vg:0.4,d:250,noz:'fh',flow:100,stag:0},h:{cfg:'horizontal',rows:1,cols:3,dx:500,stroke:1100,vg:0.5,d:250,noz:'fh',flow:120,stag:0},c:{cfg:'combo',rows:3,cols:2,dz:300,dx:600,stroke:450,vg:0.4,d:250,noz:'fh',flow:60,stag:1}};
 const CTL=[
-['b','Benda & conveyor'],['L','Panjang benda','mm',300,4000,50],['H','Tinggi benda','mm',200,2500,50],['gap','Jarak antar benda','mm',0,1500,50],['vc','Kecepatan conveyor','m/min',0.5,8,0.1],
-['g','Susunan gun'],['cfg'],['rows','Gun per kolom (tumpuk vertikal)','',1,8,1],['cols','Kolom gun sepanjang conveyor','',1,4,1],['dz','Jarak antar gun vertikal','mm',100,500,10],['dx','Jarak antar kolom','mm',200,1500,50],['stag'],
-['r','Gerakan & semprotan'],['stroke','Langkah reciprocator','mm',0,2000,50],['vg','Kecepatan gerak gun','m/s',0.1,1,0.05],['d','Jarak gun ke benda','mm',100,400,10],['noz'],['flow','Debit powder per gun','g/min',30,500,10],
+['b','Benda & conveyor'],['L','Panjang benda','cm',30,400,5,.1],['H','Tinggi benda','cm',20,250,5,.1],['gap','Jarak antar benda','cm',0,150,5,.1],['vc','Kecepatan conveyor','m/menit',0.5,8,0.1],
+['g','Susunan gun'],['cfg'],['rows','Gun per kolom (tumpuk vertikal)','',1,8,1],['cols','Kolom gun sepanjang conveyor','',1,4,1],['dz','Jarak antar gun vertikal','cm',10,50,1,.1],['dx','Jarak antar kolom','cm',20,150,5,.1],['stag'],
+['r','Gerakan & semprotan'],['stroke','Langkah reciprocator','cm',0,200,5,.1],['vg','Kecepatan gerak gun','m/menit',6,60,1,60],['d','Jarak gun ke benda','cm',10,40,1,.1],['noz'],['flow','Debit powder per gun','g/min',30,500,10],
 ['s','Spesifikasi & kalibrasi'],['tgt','Target DFT','µm',30,200,5],['tmin','Batas bawah DFT','µm',20,190,5],['tmax','Batas atas DFT','µm',40,250,5],['rho','Berat jenis powder','g/cm³',1.2,2,0.05],['kal','Faktor kalibrasi TE','×',0.5,1.5,0.05]];
 const fmt=(v,s)=>s<1?(+v).toFixed(s<0.1?2:(s<1&&String(s).length>3?2:1)).replace('.',','):String(Math.round(v));
 function buildCtl(){let h='',open=false;for(const c of CTL){if(c.length===2){h+=(open?'</fieldset>':'')+`<fieldset><legend>${c[1]}</legend>`;open=true;continue}
@@ -335,7 +335,8 @@ function buildCtl(){let h='',open=false;for(const c of CTL){if(c.length===2){h+=
  else h+=`<div class="c" id="w_${k}"><label for="i_${k}"><span>${c[1]}</span><output id="o_${k}"></output></label><input type="range" id="i_${k}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`}
  $('ctl').innerHTML=h+'</fieldset>'}
 buildCtl();
-function syncCtl(){for(const c of CTL){if(c.length<6)continue;const k=c[0];$('i_'+k).value=P[k];$('o_'+k).textContent=fmt(P[k],c[5])+(c[2]?' '+c[2]:'')}
+const FAC={};for(const c of CTL)if(c.length>=6)FAC[c[0]]=c[6]||1;
+function syncCtl(){for(const c of CTL){if(c.length<6)continue;const k=c[0];$('i_'+k).value=+(P[k]*FAC[k]).toFixed(3);$('o_'+k).textContent=fmt(P[k]*FAC[k],c[5])+(c[2]?' '+c[2]:'')}
  $('i_cfg').value=P.cfg;$('i_noz').value=P.noz;$('i_stag').checked=!!P.stag;
  $('w_cols').classList.toggle('dis',P.cfg==='vertical');$('w_dx').classList.toggle('dis',P.cfg==='vertical');
  $('w_rows').classList.toggle('dis',P.cfg==='horizontal');$('w_dz').classList.toggle('dis',P.cfg==='horizontal');$('w_stag').classList.toggle('dis',P.cfg!=='combo')}
@@ -413,36 +414,37 @@ function compute(){const[nx,nz]=dims(P,200);const s=mk(P,nx,nz,P.flow,true);s.st
  const[W,H,d]=fit(mc),c2=mc.getContext('2d');c2.setTransform(d,0,0,d,0,0);c2.imageSmoothingEnabled=true;c2.drawImage(o,0,0,W,H);
  const vp=[],hp=[],jm=nz>>1;for(let j=0;j<nz;j++){let a=0;for(let i=0;i<nx;i++)a+=s.T[j*nx+i];vp.push(a/nx)}for(let i=0;i<nx;i++)hp.push(s.T[jm*nx+i]);
  drawHero(o);
- prof($('pv'),vp,P.H,'Rata-rata per ketinggian (mm dari bawah)');prof($('ph'),hp,P.L,'Sepanjang benda di tengah tinggi (mm)');
+ prof($('pv'),vp,P.H,'Rata-rata per ketinggian (cm dari bawah)');prof($('ph'),hp,P.L,'Sepanjang benda di tengah tinggi (cm)');
  report();updSum()}
 function prof(svg,a,len,t){const W=svg.clientWidth||300,H=svg.clientHeight||150,l=34,r=8,tp=20,b=22,mx=Math.max(P.tmax*1.25,...a),Xs=i=>l+i/(a.length-1)*(W-l-r),Ys=v=>tp+(1-v/mx)*(H-tp-b);
  const band=`<rect x="${l}" y="${Ys(P.tmax)}" width="${W-l-r}" height="${Ys(P.tmin)-Ys(P.tmax)}" fill="rgba(155,224,143,.12)"/>`,
  tg=`<line x1="${l}" x2="${W-r}" y1="${Ys(P.tgt)}" y2="${Ys(P.tgt)}" stroke="#9be08f" stroke-dasharray="4 4"/>`,
  path=a.map((v,i)=>(i?'L':'M')+Xs(i).toFixed(1)+' '+Ys(v).toFixed(1)).join('');
- svg.innerHTML=band+tg+`<path d="${path}" fill="none" stroke="#f7e463" stroke-width="2"/><text x="${l}" y="14">${t}</text><text x="2" y="${Ys(P.tgt)+4}">${P.tgt}</text><text x="${l}" y="${H-5}">0</text><text x="${W-r}" y="${H-5}" text-anchor="end">${len}</text>`}
+ svg.innerHTML=band+tg+`<path d="${path}" fill="none" stroke="#f7e463" stroke-width="2"/><text x="${l}" y="14">${t}</text><text x="2" y="${Ys(P.tgt)+4}">${P.tgt}</text><text x="${l}" y="${H-5}">0</text><text x="${W-r}" y="${H-5}" text-anchor="end">${cm(len)}</text>`}
 const n1=(v,d=1)=>v.toFixed(d).replace('.',',');
+const cm=v=>{const x=v/10;return n1(x,Math.abs(x-Math.round(x))<.05?0:1)},mpm=v=>n1(v*60,0);
 function report(){const {st,s,nx,nz}=R,{r,c}=lay(P),nG=r*c,{wx,wz}=pat(P),E=s.E,vcm=P.vc*1000/60,vgm=P.vg*1000;
  const cell=(P.L/nx)*(P.H/nz)/1e6;let tot=0;for(const v of s.T)tot+=v;const onP=tot*P.rho*cell,spray=P.flow*nG*(P.L+P.gap)/vcm/60,yl=onP/spray*100;
  const adv=P.stroke>0?vcm*P.stroke/vgm:0,pass=P.stroke>0?c*wx/adv:0,sweep=(r-1)*P.dz+P.stroke+(P.cfg==='combo'&&P.stag&&c>1?P.dz/2:0),fNeed=P.flow*P.tgt/st.m;
  $('kpi').innerHTML=[['big',n1(st.ins,0)+'%','luas dalam spek'],['',n1(st.m,0)+' µm','DFT rata-rata'],['',n1(st.cov)+'%','CoV keseragaman'],['',n1(st.mn,0)+'–'+n1(st.mx,0),'DFT min–maks µm'],['',n1(E*100,0)+'%','Transfer efficiency'],['',n1(pass)+'×','lintasan per titik']].map(([k,b,s])=>`<div class="${k}"><b>${b}</b><span>${s}</span></div>`).join('');
  const D=[];const add=(lv,t,x)=>D.push([lv,t,x]);
- if(P.stroke<=0)add(2,'Gun diam (langkah 0)',`Coverage vertikal hanya dari tumpukan gun. Jarak antar gun ${P.dz} mm vs tinggi pola ${n1(wz,0)} mm${P.dz>wz*.55?' → akan ada garis tipis di antara gun.':'.'}`);
- else if(pass<1.5)add(3,`Risiko belang: ${n1(pass)} lintasan per titik`,`Conveyor maju ${n1(adv,0)} mm per langkah, pola hanya ${n1(wx,0)} mm. Naikkan kecepatan gun ke ≥ ${n1(c*0+3*vcm*P.stroke/(c*wx)/1000,2)} m/s, pendekkan langkah, atau tambah kolom gun.`);
- else if(pass<2.5)add(2,`Lintasan per titik ${n1(pass)}× (batas)`,`Target ≥ 2,5×. Kecepatan conveyor maksimum untuk 3 lintasan: ${n1(c*wx*vgm/(3*P.stroke)*60/1000,2)} m/min.`);
- else add(1,`Lintasan per titik ${n1(pass)}×`,`Majunya conveyor per langkah ${n1(adv,0)} mm, pola ${n1(wx,0)} mm: tumpang-tindih cukup.`);
- if(sweep<P.H-wz*.25)add(3,'Tepi atas/bawah kurang tertutup',`Pusat gun hanya menyapu ${n1(sweep,0)} mm dari tinggi ${P.H} mm. Perlu langkah ≈ ${Math.ceil((P.H+100-(r-1)*P.dz)/50)*50} mm atau tambah gun.`);
- else if(sweep>P.H+wz)add(2,'Overspray berlebih di atas/bawah',`Sapuan ${n1(sweep,0)} mm jauh melebihi tinggi benda. Langkah ≈ ${Math.max(0,Math.ceil((P.H+100-(r-1)*P.dz)/50)*50)} mm sudah cukup.`);
- else add(1,'Cakupan tinggi benda baik',`Sapuan ${n1(sweep,0)} mm untuk benda ${P.H} mm.`);
+ if(P.stroke<=0)add(2,'Gun diam (langkah 0)',`Coverage vertikal hanya dari tumpukan gun. Jarak antar gun ${cm(P.dz)} cm vs tinggi pola ${cm(wz)} cm${P.dz>wz*.55?' → akan ada garis tipis di antara gun.':'.'}`);
+ else if(pass<1.5)add(3,`Risiko belang: ${n1(pass)} lintasan per titik`,`Conveyor maju ${cm(adv)} cm per langkah, pola hanya ${cm(wx)} cm. Naikkan kecepatan gun ke ≥ ${n1(3*vcm*P.stroke/(c*wx)/1000*60,0)} m/menit, pendekkan langkah, atau tambah kolom gun.`);
+ else if(pass<2.5)add(2,`Lintasan per titik ${n1(pass)}× (batas)`,`Target ≥ 2,5×. Kecepatan conveyor maksimum untuk 3 lintasan: ${n1(c*wx*vgm/(3*P.stroke)*60/1000,2)} m/menit.`);
+ else add(1,`Lintasan per titik ${n1(pass)}×`,`Majunya conveyor per langkah ${cm(adv)} cm, pola ${cm(wx)} cm: tumpang-tindih cukup.`);
+ if(sweep<P.H-wz*.25)add(3,'Tepi atas/bawah kurang tertutup',`Pusat gun hanya menyapu ${cm(sweep)} cm dari tinggi ${cm(P.H)} cm. Perlu langkah ≈ ${cm(Math.ceil((P.H+100-(r-1)*P.dz)/50)*50)} cm atau tambah gun.`);
+ else if(sweep>P.H+wz)add(2,'Overspray berlebih di atas/bawah',`Sapuan ${cm(sweep)} cm jauh melebihi tinggi benda. Langkah ≈ ${cm(Math.max(0,Math.ceil((P.H+100-(r-1)*P.dz)/50)*50))} cm sudah cukup.`);
+ else add(1,'Cakupan tinggi benda baik',`Sapuan ${cm(sweep)} cm untuk benda ${cm(P.H)} cm.`);
  const stg=P.cfg==='combo'&&P.stag&&c>1,rE=stg?2*r:r,eS=stg?P.dz/2:P.dz,eBest=Math.round((P.H+wz/2)/rE/5)*5;
- if(rE>1&&P.stroke>0){const q=P.stroke/eS;if(q<0.9)add(3,'Langkah lebih pendek dari jarak antar gun',`Pita antar gun tidak bertemu (garis tipis). Langkah minimal ${n1(eS,0)} mm.`);else if(q>1.1)add(2,'Tengah benda disemprot lebih banyak dari tepi',`Langkah ${P.stroke} mm > jarak efektif gun ${n1(eS,0)} mm, sehingga hanya ≈ ${n1(Math.max(0,(rE+1)*eS-P.stroke),0)} mm di tengah yang seragam. Untuk benda ${P.H} mm: jarak efektif gun = langkah ≈ ${eBest} mm.`);else add(1,'Langkah sama dengan jarak antar gun',`Pita setiap gun bertemu rapi.${Math.abs(eS-eBest)>25?` Untuk tinggi ${P.H} mm, nilai ideal ≈ ${eBest} mm.`:''}`)}
- if(P.d<150)add(2,'Gun terlalu dekat',`${P.d} mm: risiko back-ionization dan orange peel. Disarankan 180–280 mm.`);else if(P.d>300)add(2,'Gun terlalu jauh',`${P.d} mm: TE turun ke ${n1(E*100,0)}%. Disarankan 180–280 mm.`);
- if(P.vg>0.6)add(2,'Gun bergerak terlalu cepat',`${n1(P.vg,2)} m/s mengganggu awan powder. Tambah kolom gun daripada mempercepat gun.`);
+ if(rE>1&&P.stroke>0){const q=P.stroke/eS;if(q<0.9)add(3,'Langkah lebih pendek dari jarak antar gun',`Pita antar gun tidak bertemu (garis tipis). Langkah minimal ${cm(eS)} cm.`);else if(q>1.1)add(2,'Tengah benda disemprot lebih banyak dari tepi',`Langkah ${cm(P.stroke)} cm > jarak efektif gun ${cm(eS)} cm, sehingga hanya ≈ ${cm(Math.max(0,(rE+1)*eS-P.stroke))} cm di tengah yang seragam. Untuk benda ${cm(P.H)} cm: jarak efektif gun = langkah ≈ ${cm(eBest)} cm.`);else add(1,'Langkah sama dengan jarak antar gun',`Pita setiap gun bertemu rapi.${Math.abs(eS-eBest)>25?` Untuk tinggi ${cm(P.H)} cm, nilai ideal ≈ ${cm(eBest)} cm.`:''}`)}
+ if(P.d<150)add(2,'Gun terlalu dekat',`${cm(P.d)} cm: risiko back-ionization dan orange peel. Disarankan 18–28 cm.`);else if(P.d>300)add(2,'Gun terlalu jauh',`${cm(P.d)} cm: TE turun ke ${n1(E*100,0)}%. Disarankan 18–28 cm.`);
+ if(P.vg>0.6)add(2,'Gun bergerak terlalu cepat',`${mpm(P.vg)} m/menit mengganggu awan powder. Tambah kolom gun daripada mempercepat gun.`);
  if(P.flow>300)add(2,'Debit tinggi per gun',`${P.flow} g/min meningkatkan pantulan powder. Bagi ke lebih banyak gun.`);
  const dm=(st.m-P.tgt)/P.tgt*100;add(Math.abs(dm)<=10?1:Math.abs(dm)<=25?2:3,`DFT rata-rata ${dm>=0?'+':''}${n1(dm,0)}% dari target`,`Debit agar tepat ${P.tgt} µm: ${n1(fNeed,0)} g/min per gun.`);
  add(st.cov<8?1:st.cov<15?2:3,`Keseragaman CoV ${n1(st.cov)}%`,st.cov<8?'Sangat baik (< 8%).':st.cov<15?'Cukup; jalankan optimasi untuk menurunkannya.':'Buruk; lihat peta DFT untuk pola belang.');
  const col=['','var(--ok)','var(--wr)','var(--bd)'];D.sort((a,b)=>b[0]-a[0]);
  $('dg').innerHTML=D.map(([l,t,x])=>`<li><i style="background:${col[l]}"></i><div><b>${t}</b><span>${x}</span></div></li>`).join('');
- $('calc').innerHTML=[['Jumlah gun',`${nG} (${r} × ${c})`],['Lebar pola semprot (horizontal × vertikal)',`${n1(wx,0)} × ${n1(wz,0)} mm`],['Kecepatan conveyor',`${n1(vcm,1)} mm/s`],['Majunya conveyor per langkah gun',P.stroke>0?`${n1(adv,0)} mm`:'–'],['Waktu satu langkah gun',P.stroke>0?`${n1(P.stroke/vgm,2)} s`:'–'],['Luas dicat per jam',`${n1(P.vc*60*P.H/1000*P.L/(P.L+P.gap),1)} m²`],['Powder disemprot per benda',`${n1(spray,0)} g`],['Powder menempel per benda',`${n1(onP,0)} g (${n1(yl,0)}%)`],['Pemakaian per m² dicat',`${n1(spray/(P.L*P.H/1e6),0)} g/m²`],['Debit untuk tepat target',`${n1(fNeed,0)} g/min/gun`]].map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}
+ $('calc').innerHTML=[['Jumlah gun',`${nG} (${r} × ${c})`],['Lebar pola semprot (horizontal × vertikal)',`${cm(wx)} × ${cm(wz)} cm`],['Kecepatan gerak gun',`${mpm(P.vg)} m/menit`],['Majunya conveyor per langkah gun',P.stroke>0?`${cm(adv)} cm`:'–'],['Waktu satu langkah gun',P.stroke>0?`${n1(P.stroke/vgm,2)} s`:'–'],['Luas dicat per jam',`${n1(P.vc*60*P.H/1000*P.L/(P.L+P.gap),1)} m²`],['Powder disemprot per benda',`${n1(spray,0)} g`],['Powder menempel per benda',`${n1(onP,0)} g (${n1(yl,0)}%)`],['Pemakaian per m² dicat',`${n1(spray/(P.L*P.H/1e6),0)} g/m²`],['Debit untuk tepat target',`${n1(fNeed,0)} g/min/gun`]].map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}
 
 /* ---------- optimizer ---------- */
 let busy=false;
@@ -457,7 +459,7 @@ async function optimize(){if(busy)return;busy=true;$('ob').disabled=true;const B
  if(!BASE)setBase(B);
  out.sort((a,b)=>(b.ok-a.ok)||(Math.round(b.ins)-Math.round(a.ins))||(Math.round(a.cov*2)-Math.round(b.cov*2))||(a.pw-b.pw));
  const[nx,nz]=dims(B,64),s0=mk(B,nx,nz,B.flow,false);s0.step(1e12);const c0=stats(s0.T,B,nx,nz,1),pw0=B.flow*nG*(B.L+B.gap)/(B.vc*1000/60)/60;
- const row=(nm,q,f,ins,cov,pw,i,cls)=>`<tr class="${cls}"><td>${nm}</td><td>${n1(q.vg,2)}</td><td>${q.stroke}</td><td>${q.d}</td><td>${r>1?q.dz:'–'}</td><td>${n1(q.vc,2)}</td><td>${n1(f,0)}</td><td>${n1(ins,0)}%</td><td>${n1(cov)}%</td><td>${n1(pw,0)}</td><td>${i>=0?`<button data-c="${i}">Bandingkan</button> <button data-i="${i}">Terapkan</button>`:''}</td></tr>`;
+ const row=(nm,q,f,ins,cov,pw,i,cls)=>`<tr class="${cls}"><td>${nm}</td><td>${mpm(q.vg)}</td><td>${cm(q.stroke)}</td><td>${cm(q.d)}</td><td>${r>1?cm(q.dz):'–'}</td><td>${n1(q.vc,2)}</td><td>${n1(f,0)}</td><td>${n1(ins,0)}%</td><td>${n1(cov)}%</td><td>${n1(pw,0)}</td><td>${i>=0?`<button data-c="${i}">Bandingkan</button> <button data-i="${i}">Terapkan</button>`:''}</td></tr>`;
  window._opt=out.slice(0,5);
  $('ot').innerHTML=row('Saat ini',B,B.flow,c0.ins,c0.cov,pw0,-1,'')+_opt.map((o,i)=>row(i?`Alternatif ${i}`:'Terbaik',o.q,o.f,o.ins,o.cov,o.pw,i,i?'':'best')).join('')+`<tr><td colspan="11" class="mut" style="text-align:left;white-space:normal">${C.length} kombinasi diuji pada resolusi kasar; nilai setelah diterapkan bisa sedikit berbeda.</td></tr>`;
  $('opg').style.width='100%';busy=false;if(out[0]){CAND=candOf(out[0]);renderCompare()}$('ob').disabled=false}
@@ -478,12 +480,12 @@ function drawHero(o){const hc=$('hc');if(!hc||!hc.clientWidth)return;const[W,H,d
  c.fillStyle='#e9edff';c.font=(W<440?'700 13px':'700 15px')+' "Red Hat Text",sans-serif';c.fillText(`Setelan aktif: ${n1(R.st.ins,0)}% dalam spek · CoV ${n1(R.st.cov)}%`,Math.max(8,x),y-10,W-16)}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const CFGN={vertical:'Vertikal',horizontal:'Horizontal',combo:'Kombinasi'},NOZN={fh:'flat jet horizontal',fv:'flat jet vertikal',rd:'deflector bulat'};
-function sumText(p,m){const {r,c}=lay(p);return `${CFGN[p.cfg]||''} ${r}×${c} gun${p.cfg==='combo'&&p.stag?' stagger':''}, jarak gun ${p.cfg==='horizontal'?p.dx:p.dz} mm, langkah ${p.stroke} mm @ ${n1(p.vg,2)} m/s, jarak ke benda ${p.d} mm, ${NOZN[p.noz]||''}, ${p.flow} g/min/gun, conveyor ${n1(p.vc,1)} m/min, benda ${p.L}×${p.H} mm`+(m?` → ${n1(m.ins,0)}% dalam spek, DFT ${n1(m.m,0)} µm, CoV ${n1(m.cov)}%`:'')}
+function sumText(p,m){const {r,c}=lay(p);return `${CFGN[p.cfg]||''} ${r}×${c} gun${p.cfg==='combo'&&p.stag?' stagger':''}, jarak gun ${cm(p.cfg==='horizontal'?p.dx:p.dz)} cm, langkah ${cm(p.stroke)} cm @ ${mpm(p.vg)} m/menit, jarak ke benda ${cm(p.d)} cm, ${NOZN[p.noz]||''}, ${p.flow} g/min/gun, conveyor ${n1(p.vc,1)} m/menit, benda ${cm(p.L)}×${cm(p.H)} cm`+(m?` → ${n1(m.ins,0)}% dalam spek, DFT ${n1(m.m,0)} µm, CoV ${n1(m.cov)}%`:'')}
 function updSum(){if(!R)return;const t=sumText(P,R.st);$('cursum').textContent=t;$('ocur').textContent='Setelan saat ini: '+t}
 $('bcp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('Setelan powder coating: '+sumText(P,R&&R.st));$('bcp').textContent='Tersalin'}catch(e){$('bcp').textContent='Gagal menyalin'}setTimeout(()=>$('bcp').textContent='Salin ringkasan',1600)});
 /* shared library */
-const NUMK=CTL.filter(c=>c.length===6).map(c=>c);
-function cleanP(x){const o={...DEF};if(!x||typeof x!=='object')return o;for(const c of NUMK){const v=+x[c[0]];if(Number.isFinite(v))o[c[0]]=Math.min(c[4],Math.max(c[3],v))}
+const NUMK=CTL.filter(c=>c.length>=6);
+function cleanP(x){const o={...DEF};if(!x||typeof x!=='object')return o;for(const c of NUMK){const v=+x[c[0]];if(Number.isFinite(v)){const k=c[6]||1;o[c[0]]=Math.min(c[4]/k,Math.max(c[3]/k,v))}}
  if(['vertical','horizontal','combo'].includes(x.cfg))o.cfg=x.cfg;if(['fh','fv','rd'].includes(x.noz))o.noz=x.noz;o.stag=x.stag?1:0;return o}
 const API=window.PORTAL_API||'';
 let ME=null,TOK='',LIB=[],shared=false;try{TOK=localStorage.getItem('pcsimtok')||''}catch(e){}
@@ -556,7 +558,7 @@ function renderCompare(){const box=$('cmp');
  const cand=CAND||P;if(!BASE||!$('v-optimasi').classList.contains('on'))return;
  const a=met(BASE),b=met(cand),K=[['Luas dalam spek','%',x=>x.st.ins,0,1],['DFT rata-rata','µm',x=>x.st.m,0,0],['DFT minimum','µm',x=>x.st.mn,0,1],['DFT maksimum','µm',x=>x.st.mx,0,-1],['CoV keseragaman','%',x=>x.st.cov,1,-1],['Transfer efficiency','%',x=>x.E*100,0,1],['Powder menempel','%',x=>x.yl,0,1],['Pemakaian powder','g/m²',x=>x.gm2,0,-1],['Powder disemprot','kg/jam',x=>x.kgh,2,-1],['Benda per jam','unit',x=>x.pph,1,1],['Lintasan per titik','×',x=>x.pass,1,1]];
  const trs=K.map(([l,u,g,d,dir])=>{const va=g(a),vb=g(b),dv=vb-va,cls=!dir||Math.abs(dv)<1e-6?'':(dv*dir>0?'g':'b');return`<tr><td>${l} <span class="mut">${u}</span></td><td>${n1(va,d)}</td><td>${n1(vb,d)}</td><td class="${cls}">${dv>0?'+':''}${n1(dv,d)}</td></tr>`}).join('');
- const PK=[['cfg','Konfigurasi',v=>CFGN[v]],['rows','Gun per kolom'],['cols','Kolom gun'],['dz','Jarak antar gun','mm'],['dx','Jarak antar kolom','mm'],['stroke','Langkah','mm'],['vg','Kecepatan gun','m/s',v=>n1(v,2)],['d','Jarak gun-benda','mm'],['noz','Nozzle',v=>NOZN[v]],['flow','Debit per gun','g/min'],['vc','Conveyor','m/min',v=>n1(v,2)]];
+ const PK=[['cfg','Konfigurasi',v=>CFGN[v]],['rows','Gun per kolom'],['cols','Kolom gun'],['dz','Jarak antar gun','cm',cm],['dx','Jarak antar kolom','cm',cm],['stroke','Langkah','cm',cm],['vg','Kecepatan gun','m/menit',mpm],['d','Jarak gun-benda','cm',cm],['noz','Nozzle',v=>NOZN[v]],['flow','Debit per gun','g/min'],['vc','Conveyor','m/menit',v=>n1(v,2)]];
  const prs=PK.map(([k,l,u,fm])=>{if(typeof u==='function'){fm=u;u=''}const fa=fm||(v=>v),A=fa(BASE[k]),Bv=fa(cand[k]);return`<tr class="${String(A)!==String(Bv)?'chg':''}"><td>${l}${u&&typeof u==='string'?` <span class="mut">${u}</span>`:''}</td><td>${esc(A)}</td><td>${esc(Bv)}</td></tr>`}).join('');
  const bln=COST.jam*COST.hari,dkg=(a.kgh-b.kgh)*bln,drp=dkg*COST.hrg,dm2=(a.gm2-b.gm2)/1000*COST.hrg;
  box.innerHTML=`<div class="cmaps">${[[a,'Kondisi aktual','tersimpan'],[b,'Hasil optimasi',CAND?'kandidat terpilih':'setelan simulator']].map(([m,t,tag],i)=>`<div class="cm card"><h3>${t}<span>${tag}</span></h3>
@@ -582,7 +584,7 @@ $('bba').addEventListener('click',()=>{setBase(P);CAND=null;$('bba').textContent
 /* ---------- wiring ---------- */
 let tm=0;function changed(re){syncCtl();buildLut();save();restart();clearTimeout(tm);tm=setTimeout(compute,re?0:150)}
 $('ctl').addEventListener('input',e=>{const id=e.target.id.slice(2);if(!id)return;
- if(id==='cfg'||id==='noz')P[id]=e.target.value;else if(id==='stag')P.stag=e.target.checked?1:0;else P[id]=+e.target.value;
+ if(id==='cfg'||id==='noz')P[id]=e.target.value;else if(id==='stag')P.stag=e.target.checked?1:0;else P[id]=+e.target.value/(FAC[id]||1);
  if(id==='tmin'&&P.tmin>=P.tgt)P.tgt=P.tmin+5;if(id==='tmax'&&P.tmax<=P.tgt)P.tgt=P.tmax-5;if(id==='tgt'){P.tmin=Math.min(P.tmin,P.tgt-5);P.tmax=Math.max(P.tmax,P.tgt+5)}
  changed()});
 $('pre').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;P=k==='r'?{...DEF}:{...P,...PRE[k]};changed(1)});
