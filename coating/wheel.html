@@ -95,7 +95,31 @@ th{color:var(--mut);font-weight:500;font-size:13px}th:first-child,td:first-child
  <div class="bar" style="margin-top:0"><button class="pri" id="bo" data-t="opt_run"></button></div>
  <div id="ot" style="margin-top:12px"></div>
 </div></section>
-<section class="band" style="background:#0e1840"><div class="wrap two">
+<style>
+.prog{height:8px;background:var(--pan2);border-radius:4px;overflow:hidden;margin:10px 0}.prog div{height:100%;width:0;background:var(--acc)}
+.ch{position:relative;height:260px;margin-top:8px}.ch svg{position:absolute;inset:0;width:100%;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:6px}.lg span{display:flex;gap:6px;align-items:center}.lg i{width:14px;height:3px;border-radius:2px}
+.nb{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4em 5.5em auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--ln);font-size:14px;font-variant-numeric:tabular-nums}
+.nb .bb{height:14px;border-radius:4px;background:var(--acc)}.nb.best{color:var(--acc);font-weight:700}.nb button{min-height:34px;padding:0 10px;font-size:13px}
+.rec li{margin-bottom:8px}.src a{color:var(--acc);overflow-wrap:anywhere}
+.ssel{min-height:44px;font-size:16px;border-radius:10px;background:var(--pan2);border:1px solid var(--ln);padding:0 8px;max-width:100%}
+</style>
+<section class="band"><div class="wrap">
+ <h2 data-t="st_h"></h2><p class="mut" style="margin:-4px 0 14px;max-width:80ch" data-t="st_p"></p>
+ <div class="two">
+  <div class="card"><h3 style="font-size:19px" data-t="sx_h"></h3>
+   <div class="bar"><select id="sx" class="ssel" aria-label="Parameter"></select><label class="chk" style="margin:0"><input type="checkbox" id="sxo" checked> <span data-t="sx_opt"></span></label><button class="pri" id="sgo" data-t="calc"></button></div>
+   <div class="ch"><svg id="sch"></svg></div><div class="lg" id="slg"></div><div id="sres" style="margin-top:8px"></div></div>
+  <div class="card"><h3 style="font-size:19px" data-t="nc_h"></h3><p class="mut" style="font-size:14px;margin:4px 0 8px" data-t="nc_p"></p>
+   <div class="bar" style="margin-top:0"><button class="pri" id="ngo" data-t="nc_run"></button></div><div class="prog"><div id="npg"></div></div><div id="nres"></div></div>
+ </div>
+ <div class="card" style="margin-top:20px"><h3 style="font-size:19px" data-t="ao_h"></h3><p class="mut" style="font-size:14px;margin:4px 0 8px;max-width:80ch" data-t="ao_p"></p>
+  <div class="bar" style="margin-top:0"><button class="pri" id="ago" data-t="ao_run"></button></div><div class="prog"><div id="apg"></div></div><div id="ares"></div></div>
+</div></section>
+<section class="band" style="background:#0e1840"><div class="wrap">
+ <h2 data-t="rc_h"></h2><div class="two"><ol class="rec" id="rec"></ol><div><h3 style="font-size:19px;margin-bottom:8px" data-t="src_h"></h3><ol class="src mut" id="src" style="font-size:14px"></ol></div></div>
+</div></section>
+<section class="band"><div class="wrap two">
  <div><h2 data-t="model_h"></h2><p class="mut" data-t="model_p"></p></div>
  <div><h2 data-t="saved_h"></h2><div class="bar" style="margin-top:0"><input id="pn" maxlength="50" style="min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--ln);background:var(--pan2);padding:0 10px;flex:1" aria-label="Name"><button class="pri" id="ps" data-t="save"></button></div><div id="pl" style="margin-top:10px"></div></div>
 </div></section>
@@ -156,7 +180,23 @@ dg_none:['Tidak ada gun yang mengarah ke zona ini','No gun is aimed at this zone
 dg_cyc:['gerak gun terlalu lambat','gun motion too slow'],dg_cycx:['Selama di bawah gun hanya #1 siklus gerak; kurang dari 2 siklus bisa membuat lapisan tidak rata. Naikkan kecepatan gerak atau perpendek jarak gerak.','Only #1 motion cycles while the wheel is under the gun; fewer than 2 can leave uneven coating. Raise the travel speed or shorten the stroke.'],
 dg_rev:['putaran wheel terlalu sedikit','too few wheel rotations'],dg_revx:['Hanya #1 putaran selama di bawah gun; minimal 3 putaran agar merata keliling.','Only #1 rotations under the gun; at least 3 are needed for even coverage around the wheel.'],
 dg_close:['gun terlalu dekat','gun too close'],dg_closex:['Jarak di bawah 15 cm berisiko back-ionization dan orange peel.','Distances below 15 cm risk back-ionization and orange peel.'],
-off:['nonaktif','inactive'],notscale:['jarak digambar dipersingkat','distance drawn shorter'],cw:['CW','CW'],ccw:['CCW','CCW'],s:['s','s'],cm:['cm','cm'],inch:['inci','inch']
+off:['nonaktif','inactive'],now_opt:['nilai sekarang dengan debit optimal','current value with optimal flows'],
+st_h:['Studi parameter','Parameter studies'],st_p:['Lihat pengaruh kecepatan putar, sudut dan arah gun, jarak, waktu dan jumlah gun terhadap DFT tiap zona. Pilihan “debit dioptimasi” menyetel ulang debit di setiap titik, jadi yang terlihat adalah hasil terbaik yang mungkin dicapai.','See how rotation speed, gun angle and direction, distance, time and number of guns affect each zone\'s DFT. “Optimize flows” re-tunes the flows at every point, so you see the best achievable result.'],
+sx_h:['Sensitivitas satu parameter','One-parameter sensitivity'],sx_opt:['Debit dioptimasi','Optimize flows'],calc:['Hitung','Calculate'],
+sx_rpm_all:['Kecepatan putar semua stasiun (rpm)','Rotation speed, all stations (rpm)'],sx_rpm_sel:['Kecepatan putar di Gun # (rpm)','Rotation speed at Gun # (rpm)'],sx_ta:['Sudut miring tangensial Gun # (°)','Tangential tilt of Gun # (°)'],sx_rad:['Miring radial Gun # (°)','Radial tilt of Gun # (°)'],sx_dist:['Jarak Gun # (cm)','Distance of Gun # (cm)'],sx_dw:['Waktu di bawah tiap gun (s)','Time under each gun (s)'],sx_q:['Debit Gun # (g/min)','Flow of Gun # (g/min)'],
+sx_best:['Nilai terbaik','Best value'],sx_apply:['Terapkan nilai terbaik','Apply best value'],
+nc_h:['Berapa gun yang dibutuhkan?','How many guns are needed?'],nc_p:['Menguji 1 sampai 10 gun dengan urutan peran standar di bawah, masing-masing dengan debit optimal, untuk geometri wheel saat ini.','Tests 1 to 10 guns in the standard role order below, each with optimal flows, for the current wheel geometry.'],nc_run:['Hitung 1–10 gun','Calculate 1–10 guns'],use:['Pakai','Use'],
+nc_rec:['Rekomendasi: #1 gun sudah mencapai #2% luas dalam spek (dalam 3 poin dari hasil terbaik). Gun tambahan setelah itu hanya menambah sedikit.','Recommendation: #1 guns already reach #2% area in spec (within 3 points of the best). More guns add little after that.'],nc_roles:['Urutan peran gun','Gun role order'],
+ao_h:['Optimasi arah gun otomatis','Automatic gun direction optimization'],ao_p:['Untuk setiap gun aktif, mencoba arah semprot (tegak, ke CW, ke CCW) dengan sudut 15–65°, lalu miring radial −30 sampai +40°, sambil menyetel ulang debit. Butuh beberapa detik.','For each active gun, tries spray directions (upright, toward CW, toward CCW) at 15–65°, then radial tilt −30 to +40°, while re-tuning flows. Takes a few seconds.'],ao_run:['Optimasi arah & debit','Optimize direction & flows'],
+rc_h:['Rekomendasi dari referensi','Recommendations from references'],src_h:['Referensi','References'],
+rc1:['Balik arah putar wheel di stasiun berikutnya (CW lalu CCW), seperti mapping P3 Anda. Paten Gema DE10359280 menyebut susunan lazim: spindle berputar satu arah di dua stasiun pertama dan arah sebaliknya di dua stasiun terakhir.','Reverse the wheel rotation at later stations (CW then CCW), as in your P3 mapping. Gema patent DE10359280 describes the common layout: the spindle turns one way at the first two stations and the opposite way at the last two.'],
+rc2:['Jumlah gun pembanding: lini clear Dicastal memakai 8 gun otomatis dari atas; lini primer Dongfeng 16 gun (6 bawah, 2 samping, 4+4 atas); Areway (Nordson) 6 gun berosilasi plus 1 gun manual. Pakai studi jumlah gun di atas untuk wheel Anda.','Benchmark gun counts: the Dicastal clear line uses 8 automatic top guns; the Dongfeng prime line 16 guns (6 underside, 2 side, 4+4 top); Areway (Nordson) 6 oscillating guns plus 1 manual gun. Use the gun-count study above for your wheel.'],
+rc3:['Spek DFT clear acrylic wheel (Interpon A4740) 2,0–4,0 mil ≈ 50–100 µm dengan berat jenis 1,15 g/cm³ — dipakai sebagai default di simulator ini. Sesuaikan dengan TDS powder Anda.','Acrylic wheel clear DFT spec (Interpon A4740) 2.0–4.0 mils ≈ 50–100 µm with specific gravity 1.15 g/cm³ — used as the default here. Match it to your powder\'s TDS.'],
+rc4:['Untuk window, handhole dan sudut dalam (Faraday): turunkan arus gun, coba 20–40 µA, pastikan grounding spindle bagus, dan arahkan gun miring ke celah — jangan hanya menaikkan debit.','For windows, handholes and inside corners (Faraday): lower gun current, try 20–40 µA, ensure good spindle grounding, and aim guns at an angle into the openings — don\'t just raise flow.'],
+rc5:['Jarak gun otomatis lazim 20–30 cm (8–12 inci). Terlalu dekat memicu back-ionization dan orange peel; terlalu jauh menurunkan TE.','Typical automatic gun distance is 20–30 cm (8–12 in). Too close causes back-ionization and orange peel; too far lowers TE.'],
+rc6:['Gun MOVE sebaiknya berbalik di luar zona target (lewati tepi), karena jeda saat berbalik membuat titik tebal. Memutar benda saat disemprot meningkatkan keseragaman.','MOVE guns should reverse beyond the target zone, since the pause at reversal creates a thick spot. Rotating the part during spraying improves uniformity.'],
+rc7:['Kecepatan putar spindle: tidak ada angka publik yang baku. Prinsipnya, pastikan wheel berputar minimal 3 kali di bawah tiap gun, lalu cari rpm terbaik dengan studi sensitivitas dan uji DFT. Putaran yang lebih cepat menambah lapisan pada dinding window yang menyongsong semprotan.','Spindle rotation speed: no standard public figure. Make sure the wheel turns at least 3 times under each gun, then find the best rpm with the sensitivity study and DFT tests. Faster rotation adds coating to the window walls moving into the spray.'],
+rc8:['Kalibrasi: ukur DFT di tiap zona pada beberapa wheel, bandingkan dengan simulasi, lalu sesuaikan TE dan efek wrap. Lini referensi berjalan sekitar 3,5–4,5 m/min (Dicastal, Dongfeng).','Calibration: measure DFT per zone on a few wheels, compare with the simulation, then adjust TE and wrap. Reference lines run at about 3.5–4.5 m/min (Dicastal, Dongfeng).'],g_add:['Tambah gun','Add gun'],g_del:['Hapus gun ini','Remove this gun'],sure:['Yakin hapus?','Remove for sure?'],notscale:['jarak digambar dipersingkat','distance drawn shorter'],cw:['CW','CW'],ccw:['CCW','CCW'],s:['s','s'],cm:['cm','cm'],inch:['inci','inch']
 };
 const t=k=>S[k]?S[k][LANG==='en'?1:0]:k;
 const n1=(v,d=1)=>{const s=(+v).toFixed(d);return LANG==='en'?s:s.replace('.',',')};
@@ -166,9 +206,9 @@ for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.datase
 $('lang').textContent=LANG==='en'?'ID':'EN';$('lang').addEventListener('click',()=>{try{localStorage.setItem('pclang',LANG==='en'?'id':'en')}catch(e){}location.reload()});
 
 /* ---------- state ---------- */
-const GC=['#f7e463','#4fc1c6','#ff7a59','#9be08f','#f6a93b','#b38cff'];
+const GC=['#f7e463','#4fc1c6','#ff7a59','#9be08f','#f6a93b','#b38cff','#ff9ecf','#7fb2ff','#e0e0e0','#c7a06b'];const GMAX=10;
 const ZK=['hub','spoke','wkn','wkr','hh','fl'],ZN={hub:'z_hub',spoke:'z_spoke',wkn:'z_wkn',wkr:'z_wkr',hh:'z_hh',fl:'z_fl'};
-const WDEF={d:18,n:10,ws:2.2,dish:5,tw:3,rh:5,rw:18,hh:4,dw:8,te:60,wr:15,rho:1.2,tgt:70,tmin:55,tmax:95};
+const WDEF={d:18,n:10,ws:2.2,dish:5,tw:3,rh:5,rw:18,hh:4,dw:8,te:60,wr:15,rho:1.15,tgt:75,tmin:50,tmax:100};
 const GDEF=[
  {on:1,mv:1,r1:12,r2:19,v:12,dir:1,ta:50,rad:10,dist:25,spr:30,q:90,rot:-1,rpm:60,tz:'Handhole – window kanan – flensa'},
  {on:1,mv:1,r1:3,r2:14,v:12,dir:0,ta:0,rad:-10,dist:25,spr:30,q:20,rot:-1,rpm:60,tz:'Spoke – hub'},
@@ -176,8 +216,19 @@ const GDEF=[
  {on:1,mv:1,r1:5,r2:17,v:12,dir:-1,ta:50,rad:0,dist:25,spr:30,q:80,rot:1,rpm:60,tz:'Window kiri – spoke – hub'},
  {on:1,mv:1,r1:12,r2:19,v:12,dir:-1,ta:50,rad:10,dist:25,spr:30,q:30,rot:1,rpm:60,tz:'Handhole – window kiri – flensa'},
  {on:1,mv:0,r1:11,r2:11,v:10,dir:0,ta:0,rad:0,dist:35,spr:40,q:15,rot:1,rpm:60,tz:'Hub – spoke – flensa (coverage)'}];
+const ROLES=[
+ {on:1,mv:1,r1:3,r2:14,v:12,dir:0,ta:0,rad:-10,dist:25,spr:30,q:40,rot:-1,rpm:60,tz:'Hub – spoke'},
+ {on:1,mv:1,r1:8,r2:19,v:12,dir:1,ta:50,rad:10,dist:25,spr:30,q:80,rot:-1,rpm:60,tz:'Window kanan'},
+ {on:1,mv:1,r1:8,r2:19,v:12,dir:-1,ta:50,rad:10,dist:25,spr:30,q:80,rot:1,rpm:60,tz:'Window kiri'},
+ {on:1,mv:1,r1:17,r2:22,v:10,dir:0,ta:0,rad:40,dist:25,spr:30,q:50,rot:-1,rpm:60,tz:'Handhole – flensa'},
+ {on:1,mv:1,r1:13,r2:20,v:12,dir:1,ta:45,rad:20,dist:25,spr:30,q:50,rot:-1,rpm:60,tz:'Window kanan luar – handhole'},
+ {on:1,mv:1,r1:13,r2:20,v:12,dir:-1,ta:45,rad:20,dist:25,spr:30,q:50,rot:1,rpm:60,tz:'Window kiri luar – handhole'},
+ {on:1,mv:0,r1:11,r2:11,v:10,dir:0,ta:0,rad:0,dist:35,spr:40,q:20,rot:1,rpm:60,tz:'Coverage (FIX)'},
+ {on:1,mv:1,r1:19,r2:23,v:10,dir:0,ta:0,rad:15,dist:25,spr:30,q:30,rot:1,rpm:60,tz:'Flensa – bibir rim'},
+ {on:1,mv:1,r1:6,r2:13,v:12,dir:1,ta:55,rad:0,dist:25,spr:30,q:40,rot:-1,rpm:60,tz:'Window kanan dalam'},
+ {on:1,mv:1,r1:6,r2:13,v:12,dir:-1,ta:55,rad:0,dist:25,spr:30,q:40,rot:1,rpm:60,tz:'Window kiri dalam'}];
 let W={...WDEF},G=GDEF.map(g=>({...g})),SEL=0;
-try{const s=JSON.parse(localStorage.getItem('pcwheel1')||'null');if(s&&s.W&&Array.isArray(s.G)&&s.G.length===6){Object.assign(W,s.W);G=s.G.map((g,i)=>({...GDEF[i],...g}))}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('pcwheel1')||'null');if(s&&s.W&&Array.isArray(s.G)&&s.G.length>=1&&s.G.length<=GMAX){Object.assign(W,s.W);G=s.G.map((g,i)=>({...(GDEF[i]||ROLES[i]),...g}))}}catch(e){}
 const save=()=>{try{localStorage.setItem('pcwheel1',JSON.stringify({W,G}))}catch(e){}};
 const Rr=()=>W.d*2.54/2;
 
@@ -194,22 +245,23 @@ function elements(){const R=Rr(),E=[],bore=Math.min(W.rh*.5,R*.07),rwc=Math.min(
 function gunGeo(g,rt){const a=g.dir*Math.tan(Math.min(70,g.ta)*Math.PI/180),b=Math.tan(Math.max(-60,Math.min(60,g.rad))*Math.PI/180);
  let d=[b,a,-1];const L=Math.hypot(...d);d=d.map(x=>x/L);const A=[rt,0,zs(rt)];return{A,d,Gp:[A[0]-g.dist*d[0],A[1]-g.dist*d[1],A[2]-g.dist*d[2]]}}
 const NT=72,NK=12,VP=500;
-function contrib(E){const M=E.map(()=>new Float64Array(6)),F=[1,.85,.85,.7];
- G.forEach((g,gi)=>{const ks=Math.tan(g.spr*Math.PI/360)/1.2,om=g.rot*g.rpm*2*Math.PI/60,K=g.mv?NK:1,base=(1/60)*(W.te/100)*W.dw*1e4/W.rho,wr=W.wr/100;
+function colOf(g,E){const out=new Float64Array(E.length),F=[1,.85,.85,.7];{const ks=Math.tan(g.spr*Math.PI/360)/1.2,om=g.rot*g.rpm*2*Math.PI/60,K=g.mv?NK:1,base=(1/60)*(W.te/100)*W.dw*1e4/W.rho,wr=W.wr/100;
   for(let k=0;k<K;k++){const rt=g.mv?g.r1+(g.r2-g.r1)*(k+.5)/K:g.r1,{d,Gp}=gunGeo(g,rt);
    for(let ei=0;ei<E.length;ei++){const e=E[ei];let acc=0;
     for(let j=0;j<NT;j++){const th=j/NT*2*Math.PI,c=Math.cos(th),s=Math.sin(th),p=[e.r*c,e.r*s,e.zz],v=[p[0]-Gp[0],p[1]-Gp[1],p[2]-Gp[2]],a=v[0]*d[0]+v[1]*d[1]+v[2]*d[2];if(a<=1)continue;
      const L2=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],rho2=Math.max(0,L2-a*a),sg=a*ks,I=Math.exp(-rho2/(2*sg*sg))/(2*Math.PI*sg*sg);if(I<1e-7)continue;
      const L=Math.sqrt(L2),u=[-om*p[1],om*p[0],0],vr=[VP*v[0]/L-u[0],VP*v[1]/L-u[1],VP*v[2]/L-u[2]];
      const n=e.nt===0?[0,0,1]:e.nt===1?[-s,c,0]:e.nt===2?[s,-c,0]:[-c,-s,0];const inc=Math.max(0,-(vr[0]*n[0]+vr[1]*n[1]+vr[2]*n[2]))/VP;acc+=I*(inc+wr)}
-    M[ei][gi]+=acc/NT/K*base*F[e.nt]}}});
- return M}
+    out[ei]+=acc/NT/K*base*F[e.nt]}}}
+ return out}
+function contrib(E){const cols=G.map(g=>colOf(g,E));return E.map((e,i)=>Float64Array.from(cols,c=>c[i]))}
 let E=[],M=[],D=[],ST=null;
-function dft(Q){return M.map(m=>{let s=0;for(let g=0;g<6;g++)if(G[g].on)s+=m[g]*Q[g];return s})}
+function dft(Q){return M.map(m=>{let s=0;for(let g=0;g<G.length;g++)if(G[g].on)s+=m[g]*Q[g];return s})}
 function zstats(Dv){const o={};for(const z of ZK){let a=0,s=0,mn=1e9,mx=0,ins=0;E.forEach((e,i)=>{if(e.z!==z)return;const v=Dv[i];a+=e.a;s+=v*e.a;if(v<mn)mn=v;if(v>mx)mx=v;if(v>=W.tmin&&v<=W.tmax)ins+=e.a});o[z]={m:a?s/a:0,mn,mx,ins:a?ins/a*100:0,a}}
  let A=0,S=0,S2=0,I=0;E.forEach((e,i)=>{const v=Dv[i];A+=e.a;S+=v*e.a;S2+=v*v*e.a;if(v>=W.tmin&&v<=W.tmax)I+=e.a});const m=S/A;o.all={m,cov:Math.sqrt(Math.max(0,S2/A-m*m))/m*100,ins:I/A*100};return o}
 function gc(zone,g,q){let a=0,s=0;E.forEach((e,i)=>{if(e.z!==zone)return;a+=e.a;s+=M[i][g]*q*e.a});return a?s/a:0}
-function recompute(){E=elements();M=contrib(E);D=dft(G.map(g=>g.q));ST=zstats(D);report();drawSide()}
+let COLS=[];
+function recompute(){E=elements();COLS=G.map(g=>colOf(g,E));M=E.map((e,i)=>Float64Array.from(COLS,c=>c[i]));D=dft(G.map(g=>g.q));ST=zstats(D);report();drawSide()}
 
 /* ---------- colours ---------- */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -226,11 +278,11 @@ const WF=[['w_h'],['d','w_d','inch',13,24,1],['n','w_n','',3,20,1],['ws','w_ws',
  ['p_h'],['dw','p_dw','s',1,40,.5],['te','p_te','%',10,95,1],['wr','p_wr','%',0,60,1],['rho','p_rho','g/cm³',.9,2.2,.05],['tgt','p_tgt','µm',20,200,1],['tmin','p_tmin','µm',10,190,1],['tmax','p_tmax','µm',30,250,1]];
 const ctl=(p,k,l,u,mn,mx,st,v)=>`<div class="c" id="w_${p}${k}"><label for="n_${p}${k}"><span>${esc(t(l))}</span><span class="nv"><input class="num" type="number" step="any" inputmode="decimal" id="n_${p}${k}" data-k="${k}" data-p="${p}" value="${+(+v).toFixed(2)}" aria-label="${esc(t(l))}">${u?`<span>${esc(u==='inch'?t('inch'):u)}</span>`:''}</span></label><input type="range" id="i_${p}${k}" data-k="${k}" data-p="${p}" min="${mn}" max="${mx}" step="${st}" value="${v}"></div>`;
 function buildCtl(){const g=G[SEL],R=Rr();
- let h=`<div class="tabs" id="tabs">${G.map((x,i)=>`<button data-tab="${i}" class="${i===SEL?'on':''} ${x.on?'':'off'}"><i style="background:${GC[i]}"></i>${esc(t('g_gun'))} ${i+1}</button>`).join('')}</div>
+ let h=`<div class="tabs" id="tabs">${G.map((x,i)=>`<button data-tab="${i}" class="${i===SEL?'on':''} ${x.on?'':'off'}"><i style="background:${GC[i]}"></i>${esc(t('g_gun'))} ${i+1}</button>`).join('')}${G.length<GMAX?`<button id="gadd" title="${esc(t('g_add'))}">+ ${esc(t('g_gun'))}</button>`:''}</div>
  <fieldset><legend>${esc(t('g_gun'))} ${SEL+1} · ${g.mv?'MOVE':'FIX'}</legend>
  <p class="mut" style="margin:0 0 8px;font-size:14px">${esc(t('g_tgt'))}: <span id="tzv">${esc(LANG==='en'?g.tz.replace(/kanan/g,'right').replace(/kiri/g,'left').replace(/[Ff]lensa/g,m=>m[0]==='F'?'Flange':'flange'):g.tz)}</span></p>
  <div class="sv"><svg id="sv"></svg></div>
- <label class="chk"><input type="checkbox" id="g_on" ${g.on?'checked':''}> ${esc(t('g_act'))}</label>
+ <div class="bar" style="margin:0 0 8px;justify-content:space-between"><label class="chk" style="margin:0"><input type="checkbox" id="g_on" ${g.on?'checked':''}> ${esc(t('g_act'))}</label>${G.length>1?`<button id="gdel" style="min-height:36px">${esc(t('g_del'))}</button>`:''}</div>
  <div class="sel"><label for="g_mv">${esc(t('g_type'))}</label><select id="g_mv"><option value="1" ${g.mv?'selected':''}>${esc(t('t_move'))}</option><option value="0" ${g.mv?'':'selected'}>${esc(t('t_fix'))}</option></select></div>
  <div class="sel"><label for="g_rot">${esc(t('g_rot'))}</label><select id="g_rot"><option value="-1" ${g.rot<0?'selected':''}>${esc(t('rot_cw'))}</option><option value="1" ${g.rot>0?'selected':''}>${esc(t('rot_ccw'))}</option></select></div>
  <div class="sel"><label for="g_dir">${esc(t('g_dir'))}</label><select id="g_dir"><option value="1" ${g.dir>0?'selected':''}>${esc(t('d_ccw'))}</option><option value="0" ${g.dir===0?'selected':''}>${esc(t('d_0'))}</option><option value="-1" ${g.dir<0?'selected':''}>${esc(t('d_cw'))}</option></select></div>`;
@@ -251,7 +303,9 @@ $('ctl').addEventListener('change',e=>{const el=e.target;
  if(el.classList.contains('num')){let v=parseFloat(String(el.value).replace(',','.'));const r=$('i_'+el.dataset.p+el.dataset.k);if(!Number.isFinite(v)){syncNums();return}v=Math.min(+r.max,Math.max(+r.min,v));setVal(el.dataset.p,el.dataset.k,v);el.blur();changed();if(el.dataset.k==='d'){buildCtl()}return}
  const g=G[SEL];if(el.id==='g_on'){g.on=el.checked?1:0;buildCtl();changed(1)}else if(el.id==='g_mv'){g.mv=+el.value;if(!g.mv)g.r2=g.r1;buildCtl();changed(1)}else if(el.id==='g_rot'){g.rot=+el.value;changed(1)}else if(el.id==='g_dir'){g.dir=+el.value;buildCtl();changed(1)}});
 $('ctl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('num'))e.target.blur()});
-$('ctl').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;SEL=+b.dataset.tab;buildCtl();drawSide()});
+$('ctl').addEventListener('click',e=>{setTimeout(buildSx,0);if(e.target.id==='gadd'){const r=ROLES[G.length%ROLES.length];G.push({...r});SEL=G.length-1;buildView();buildCtl();changed(1);return}
+ if(e.target.id==='gdel'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=t('sure');return}G.splice(SEL,1);SEL=Math.max(0,SEL-1);buildView();buildCtl();changed(1);return}
+ const b=e.target.closest('[data-tab]');if(!b)return;SEL=+b.dataset.tab;buildCtl();drawSide()});
 
 /* ---------- side view ---------- */
 function drawSide(){const sv=$('sv');if(!sv)return;const g=G[SEL],R=Rr(),Wd=sv.clientWidth||320,H=sv.clientHeight||190;
@@ -332,38 +386,99 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;
   if($('view').value==='t'){if(cur<A.length){ph+=dt*sp/3;VT+=dt*sp;const g=G[A[cur]];th+=dt*sp*(g.rot<0?-1:1)*Math.min(g.rpm,45)/60*2*Math.PI}else{ph+=dt*sp/3;if(ph>A.length+1.2)restart()}}
   else{const g=G[+$('view').value];VT+=dt*sp;th+=dt*sp*(g.rot<0?-1:1)*Math.min(g.rpm,45)/60*2*Math.PI}}
  draw();requestAnimationFrame(loop)}
-$('view').innerHTML=`<option value="t">${esc(t('v_total'))}</option>`+G.map((g,i)=>`<option value="${i}">${esc(t('v_gun'))} ${i+1}</option>`).join('');
+function buildView(){const v=$('view').value;$('view').innerHTML=`<option value="t">${esc(t('v_total'))}</option>`+G.map((g,i)=>`<option value="${i}">${esc(t('v_gun'))} ${i+1}</option>`).join('');$('view').value=(v&&(v==='t'||+v<G.length))?v:'t'}
+buildView();
 $('view').addEventListener('change',()=>{legend();restart()});
 $('bp').textContent=t('pause');$('bp').addEventListener('click',()=>{run=!run;$('bp').textContent=run?t('pause'):t('play')});
 $('br').addEventListener('click',()=>{restart();run=true;$('bp').textContent=t('pause')});
 
 /* ---------- optimization ---------- */
-$('bo').addEventListener('click',()=>{const A=act(),zA={};E.forEach(e=>{zA[e.z]=(zA[e.z]||0)+e.a});const w=E.map(e=>e.a/zA[e.z]);
- let Q=G.map(g=>g.on?Math.max(10,g.q):0);let L=0;for(const gi of A)E.forEach((e,i)=>{L+=w[i]*M[i][gi]*M[i][gi]});const step=1/(2*L||1);
- for(let it=0;it<6000;it++){const r=E.map((e,i)=>{let s=0;for(const gi of A)s+=M[i][gi]*Q[gi];return s-W.tgt}),gr=G.map(()=>0);E.forEach((e,i)=>{for(const gi of A)gr[gi]+=2*w[i]*r[i]*M[i][gi]});for(const gi of A)Q[gi]=Math.max(0,Math.min(500,Q[gi]-step*gr[gi]))}
- const score=q=>{const d=dft(q),z=zstats(d);let s=0,e=0;for(const k of ZK){s+=z[k].ins;e+=Math.abs(z[k].m-W.tgt)}return s-0.05*e};
- const cur=G.map(g=>g.on?g.q:0);let best=score(Q)>=score(cur)?Q.slice():cur.slice(),bs=score(best);
- for(const stp of[40,20,10,5])for(let pass=0;pass<4;pass++){let imp=false;for(const gi of A)for(const dq of[stp,-stp]){const q=best.slice();q[gi]=Math.max(0,Math.min(500,q[gi]+dq));const sc=score(q);if(sc>bs+1e-6){best=q;bs=sc;imp=true}}if(!imp)break}
- Q=best.map(q=>Math.round(q/5)*5);const Dn=dft(Q),zn=zstats(Dn);window._wq=Q;
+function evalQ(cols,Q,idx){const n=E.length,D=new Float64Array(n);for(const g of idx){const c=cols[g],q=Q[g];if(!q)continue;for(let i=0;i<n;i++)D[i]+=c[i]*q}return D}
+function scoreD(D){const z=zstats(D);let s=0,e=0;for(const k of ZK){s+=z[k].ins;e+=Math.abs(z[k].m-W.tgt)}return[s-0.05*e,z]}
+function optFlows(cols,idx,Q0,fast){const zA={};E.forEach(e=>{zA[e.z]=(zA[e.z]||0)+e.a});const w=E.map(e=>e.a/zA[e.z]);let Q=Q0.slice();while(Q.length<cols.length)Q.push(0);
+ if(!fast){for(const g of idx)Q[g]=Math.max(10,Q[g]);let L=0;for(const g of idx)E.forEach((e,i)=>{L+=w[i]*cols[g][i]*cols[g][i]});const step=1/(2*L||1);
+  for(let it=0;it<2500;it++){const D=evalQ(cols,Q,idx),gr={};for(const g of idx)gr[g]=0;E.forEach((e,i)=>{const r=D[i]-W.tgt;for(const g of idx)gr[g]+=2*w[i]*r*cols[g][i]});for(const g of idx)Q[g]=Math.max(0,Math.min(500,Q[g]-step*gr[g]))}}
+ const sc=q=>scoreD(evalQ(cols,q,idx))[0];let best=Q0.slice();while(best.length<cols.length)best.push(0);if(sc(Q)>sc(best))best=Q.slice();let bs=sc(best);
+ for(const stp of fast?[20,10,5]:[40,20,10,5])for(let pass=0;pass<(fast?2:4);pass++){let imp=false;for(const g of idx)for(const dq of[stp,-stp]){const q=best.slice();q[g]=Math.max(0,Math.min(500,q[g]+dq));const v=sc(q);if(v>bs+1e-6){best=q;bs=v;imp=true}}if(!imp)break}
+ best=best.map(q=>Math.round(q/5)*5);const[v,z]=scoreD(evalQ(cols,best,idx));return{Q:best,z,s:v}}
+$('bo').addEventListener('click',()=>{const A=act(),r=optFlows(COLS,A,G.map(g=>g.on?g.q:0),false);let Q=r.Q;
+ const zn=r.z;window._wq=Q;
  $('ot').innerHTML=`<div class="two"><div class="scroll"><table><thead><tr><th>Gun</th><th>${esc(t('now'))} g/min</th><th>${esc(t('sugg'))} g/min</th></tr></thead><tbody>${G.map((g,i)=>`<tr><td><span style="color:${GC[i]}">●</span> Gun ${i+1}${g.on?'':' ('+esc(t('off'))+')'}</td><td>${g.on?g.q:'–'}</td><td>${g.on?Q[i]:'–'}</td></tr>`).join('')}</tbody></table></div>
   <div><h3 style="font-size:18px;margin-bottom:6px">${esc(t('res'))}</h3><div class="scroll"><table><thead><tr><th>${esc(t('zone'))}</th><th>${esc(t('now'))}</th><th>${esc(t('sugg'))}</th></tr></thead><tbody>${ZK.map(k=>{const v=zn[k].m,c=v<W.tmin?'b':v>W.tmax?'w':'g';return`<tr><td>${esc(t(ZN[k]))}</td><td>${n1(ST[k].m,0)} µm</td><td class="${c}">${n1(v,0)} µm</td></tr>`}).join('')}
   <tr><td><b>${esc(t('k_ins'))}</b></td><td>${n1(ST.all.ins,0)}%</td><td><b>${n1(zn.all.ins,0)}%</b></td></tr></tbody></table></div>
   <div class="bar"><button class="pri" id="bap">${esc(t('apply'))}</button></div></div></div>`});
 $('ot').addEventListener('click',e=>{if(e.target.id!=='bap'||!window._wq)return;G.forEach((g,i)=>{if(g.on)g.q=window._wq[i]});buildCtl();changed(1);e.target.disabled=true;e.target.textContent='✓'});
 
+/* ---------- studies ---------- */
+const ZC={hub:'#9aa4cf',spoke:'#e9edff',wkn:'#f7e463',wkr:'#4fc1c6',hh:'#ff7a59',fl:'#9be08f'};
+const SX=[['rpm_all','sx_rpm_all',0,180,15],['rpm_sel','sx_rpm_sel',0,180,15],['ta_sel','sx_ta',0,70,5],['rad_sel','sx_rad',-30,45,5],['dist_sel','sx_dist',12,45,3],['dw','sx_dw',2,20,2],['q_sel','sx_q',0,300,20]];
+const tick=()=>new Promise(r=>setTimeout(r,0));
+function buildSx(){const v=$('sx').value;$('sx').innerHTML=SX.map(([k,l])=>`<option value="${k}">${esc(t(l).replace('#',SEL+1))}</option>`).join('');if(v)$('sx').value=v}
+let SWEEP=null;
+async function sweep(){const key=$('sx').value,def=SX.find(x=>x[0]===key),[,,a,b,st]=def,opt=$('sxo').checked,idx=act(),pts=[];$('sgo').disabled=true;
+ for(let x=a;x<=b+1e-9;x+=st){const Gx=G.map(g=>({...g})),dw0=W.dw;let cols=COLS.slice();
+  if(key==='rpm_all'){Gx.forEach(g=>g.rpm=x);cols=Gx.map(g=>colOf(g,E))}
+  else if(key==='dw'){W.dw=x;cols=Gx.map(g=>colOf(g,E));W.dw=dw0}
+  else if(key==='q_sel'){Gx[SEL].q=x}
+  else{const k={rpm_sel:'rpm',ta_sel:'ta',rad_sel:'rad',dist_sel:'dist'}[key];Gx[SEL][k]=x;if(k==='ta'&&Gx[SEL].dir===0)Gx[SEL].dir=1;cols[SEL]=colOf(Gx[SEL],E)}
+  let Q=Gx.map(g=>g.on?g.q:0);if(opt&&key!=='q_sel')Q=optFlows(cols,idx,pts.length?pts[pts.length-1].Q:Q,false).Q;
+  const z=zstats(evalQ(cols,Q,idx));pts.push({x,z,Q});await tick()}
+ SWEEP={key,pts};drawSweep();$('sgo').disabled=false}
+function drawSweep(){const sv=$('sch');if(!SWEEP){sv.innerHTML='';return}const P=SWEEP.pts,Wd=sv.clientWidth||400,H=sv.clientHeight||260,l=40,r=40,tp=12,bt=28;
+ const xs=P.map(p=>p.x),x0=Math.min(...xs),x1=Math.max(...xs),ymax=Math.max(W.tmax*1.3,...P.flatMap(p=>ZK.map(k=>p.z[k].m))),X=x=>l+(x-x0)/((x1-x0)||1)*(Wd-l-r),Y=v=>tp+(1-v/ymax)*(H-tp-bt),Yp=v=>tp+(1-v/100)*(H-tp-bt);
+ let best=P[0];for(const p of P)if(p.z.all.ins>best.z.all.ins+0.5)best=p;
+ let h=`<rect x="${l}" y="${Y(W.tmax)}" width="${Wd-l-r}" height="${Y(W.tmin)-Y(W.tmax)}" fill="rgba(155,224,143,.12)"/>`;
+ for(const v of[0,Math.round(ymax/2),Math.round(ymax)])h+=`<text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ for(const v of[0,50,100])h+=`<text x="${Wd-r+6}" y="${Yp(v)+4}">${v}%</text>`;
+ const nT=Wd<520?3:5;for(let i=0;i<=nT;i++){const v=x0+(x1-x0)*i/nT;h+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${n1(v,Number.isInteger(v)?0:1)}</text>`}
+ h+=`<line x1="${X(best.x)}" x2="${X(best.x)}" y1="${tp}" y2="${H-bt}" stroke="#f7e463" stroke-dasharray="3 4"/>`;
+ for(const k of ZK)h+=`<path d="${P.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.z[k].m).toFixed(1)).join('')}" fill="none" stroke="${ZC[k]}" stroke-width="2"/>`;
+ h+=`<path d="${P.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Yp(p.z.all.ins).toFixed(1)).join('')}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 4"/>`;
+ sv.innerHTML=h;
+ $('slg').innerHTML=ZK.map(k=>`<span><i style="background:${ZC[k]}"></i>${esc(t(ZN[k]))} µm</span>`).join('')+`<span><i style="background:#fff"></i>${esc(t('k_ins'))} %</span>`;
+ const lab=t(SX.find(x=>x[0]===SWEEP.key)[1]).replace('#',SEL+1),cur=P.reduce((a,p)=>Math.abs(p.x-curVal(SWEEP.key))<Math.abs(a.x-curVal(SWEEP.key))?p:a,P[0]);
+ $('sres').innerHTML=`<p style="margin:0">${esc(t('sx_best'))}: <b style="color:var(--acc)">${esc(lab)} = ${n1(best.x,best.x%1?1:0)}</b> → ${n1(best.z.all.ins,0)}% ${esc(t('k_ins'))} (${esc(t($('sxo').checked&&SWEEP.key!=='q_sel'?'now_opt':'now'))}: ${n1(cur.z.all.ins,0)}%)</p><div class="bar"><button id="sap">${esc(t('sx_apply'))}</button></div>`;window._sbest=best}
+function curVal(key){return key==='rpm_all'||key==='rpm_sel'?G[SEL].rpm:key==='ta_sel'?G[SEL].ta:key==='rad_sel'?G[SEL].rad:key==='dist_sel'?G[SEL].dist:key==='dw'?W.dw:G[SEL].q}
+$('sgo').addEventListener('click',sweep);
+$('sres').addEventListener('click',e=>{if(e.target.id!=='sap'||!window._sbest)return;const b=window._sbest,key=SWEEP.key,x=b.x;
+ if(key==='rpm_all')G.forEach(g=>g.rpm=x);else if(key==='dw')W.dw=x;else if(key==='q_sel')G[SEL].q=x;else{const k={rpm_sel:'rpm',ta_sel:'ta',rad_sel:'rad',dist_sel:'dist'}[key];G[SEL][k]=x;if(k==='ta'&&G[SEL].dir===0)G[SEL].dir=1}
+ if($('sxo').checked&&key!=='q_sel')G.forEach((g,i)=>{if(g.on)g.q=b.Q[i]});buildCtl();changed(1);e.target.textContent='✓';e.target.disabled=true});
+new ResizeObserver(()=>drawSweep()).observe($('sch'));
+async function gunCount(){$('ngo').disabled=true;const cols=ROLES.map(r=>colOf({...r},E)),rows=[];
+ let prevQ=ROLES.map(()=>0);for(let n=1;n<=ROLES.length;n++){const idx=[...Array(n).keys()],Q0=n===1?ROLES.map((r,i)=>i<1?r.q:0):prevQ.slice(),r=optFlows(cols,idx,Q0,false);prevQ=r.Q;let low=ZK[0];for(const k of ZK)if(r.z[k].m<r.z[low].m)low=k;
+  rows.push({n,ins:r.z.all.ins,low,lm:r.z[low].m,pw:r.Q.reduce((s,q,i)=>s+(i<n?q:0),0)*W.dw/60,Q:r.Q});$('npg').style.width=(n/ROLES.length*100)+'%';await tick()}
+ const mx=Math.max(...rows.map(r=>r.ins)),rec=rows.find(r=>r.ins>=mx-3);window._nrows=rows;
+ $('nres').innerHTML=`<div class="nb mut" style="font-size:13px"><span>Gun</span><span>${esc(t('k_ins'))}</span><span></span><span>${esc(t('k_pw'))}</span><span></span></div>`+rows.map(r=>`<div class="nb ${r===rec?'best':''}"><span>${r.n}</span><div class="bb" style="width:${Math.max(2,r.ins)}%"></div><span>${n1(r.ins,0)}%</span><span>${n1(r.pw,0)} g</span><button data-n="${r.n}">${esc(t('use'))}</button></div>`).join('')+
+  `<p style="font-size:14px;margin:8px 0 0">${esc(t('nc_rec').replace('#1',rec.n).replace('#2',n1(rec.ins,0)))}</p><p class="mut" style="font-size:13px;margin:4px 0 0">${esc(t('nc_roles'))}: ${ROLES.map((r,i)=>(i+1)+'. '+r.tz).map(esc).join(' · ')}</p>`;$('ngo').disabled=false}
+$('ngo').addEventListener('click',gunCount);
+$('nres').addEventListener('click',e=>{const n=+e.target.dataset.n;if(!n||!window._nrows)return;const r=window._nrows[n-1];G=ROLES.slice(0,n).map((x,i)=>({...x,q:r.Q[i]}));SEL=0;buildView();buildCtl();buildSx();changed(1);e.target.textContent='✓'});
+async function aimOpt(){$('ago').disabled=true;const idx=act();let cur=G.map(g=>({...g})),cols=COLS.slice(),best=optFlows(cols,idx,cur.map(g=>g.on?g.q:0),false);const s0=scoreD(evalQ(COLS,G.map(g=>g.on?g.q:0),idx))[1],tot=idx.length*2;let done=0;
+ const tc=[{dir:0,ta:0}];for(const d of[1,-1])for(let a=15;a<=65;a+=10)tc.push({dir:d,ta:a});
+ for(let round=0;round<2;round++)for(const gi of idx){const tryG=g2=>{const c2=cols.slice();c2[gi]=colOf(g2,E);const r=optFlows(c2,idx,best.Q,true);if(r.s>best.s+1e-6){best=r;cur[gi]=g2;cols=c2}};
+  for(const c of tc)tryG({...cur[gi],...c});await tick();for(let rd=-30;rd<=40;rd+=10)tryG({...cur[gi],rad:rd});done++;$('apg').style.width=(done/tot*100)+'%';await tick()}
+ window._aim={cur,Q:best.Q};const ds=g=>g.dir===0?t('d_0'):`${g.ta}° ${g.dir>0?'→CCW':'→CW'}`;
+ $('ares').innerHTML=`<div class="scroll"><table><thead><tr><th>Gun</th><th>${esc(t('now'))}</th><th>${esc(t('sugg'))}</th><th>g/min</th></tr></thead><tbody>${G.map((g,i)=>g.on?`<tr><td><span style="color:${GC[i]}">●</span> Gun ${i+1}</td><td>${esc(ds(g))} · rad ${g.rad}°</td><td>${esc(ds(cur[i]))} · rad ${cur[i].rad}°</td><td>${g.q} → ${best.Q[i]}</td></tr>`:'').join('')}
+  <tr><td><b>${esc(t('k_ins'))}</b></td><td>${n1(s0.all.ins,0)}%</td><td><b style="color:var(--acc)">${n1(best.z.all.ins,0)}%</b></td><td></td></tr></tbody></table></div><div class="bar"><button class="pri" id="aap">${esc(t('apply'))}</button></div>`;$('ago').disabled=false}
+$('ago').addEventListener('click',aimOpt);
+$('ares').addEventListener('click',e=>{if(e.target.id!=='aap'||!window._aim)return;G=window._aim.cur.map((g,i)=>({...g,q:g.on?window._aim.Q[i]:g.q}));buildCtl();changed(1);e.target.textContent='✓';e.target.disabled=true});
+const RC=[['rc1','https://patents.google.com/patent/DE10359280A1/en'],['rc2','https://www.gemapowdercoating.com/fileadmin/documents/Case_Studies/Automotive/CaseStudy-Dicastal-Automotive-Wheels.pdf'],['rc3','https://powdercoatings.brand.akzonobel.com/m/74de8f1f72985f8d/original/Interpon-A4740-CZ003Q.pdf'],['rc4','https://pfonline.com/articles/powder-coating-clinic-how-to-get-powder-into-recessed-areas'],['rc5','https://pfonline.com/articles/measuring-and-controlling-transfer-efficiency'],['rc6','https://sundialpowdercoating.com/articles/how-to-apply-powder-coating-gun-technique'],['rc7',''],['rc8','https://www.gemapowdercoating.com/fileadmin/documents/Case_Studies/Automotive/Case-Study-Dongfeng-Automotive-Wheels.pdf']];
+$('rec').innerHTML=RC.map(([k])=>`<li>${esc(t(k))}</li>`).join('');
+const SRC=[[LANG==='en'?'Gema – patent DE10359280A1, spray coater for rim faces':'Gema – paten DE10359280A1, spray coater untuk muka velg','https://patents.google.com/patent/DE10359280A1/en'],[LANG==='en'?'Gema – Dicastal case study (clear line, 8 top guns)':'Gema – Case study Dicastal (clear line 8 gun atas)','https://www.gemapowdercoating.com/fileadmin/documents/Case_Studies/Automotive/CaseStudy-Dicastal-Automotive-Wheels.pdf'],['Gema – Case study Dongfeng (16 gun, 4,5 m/min)','https://www.gemapowdercoating.com/fileadmin/documents/Case_Studies/Automotive/Case-Study-Dongfeng-Automotive-Wheels.pdf'],['Nordson – Powder coated wheels (Areway, 6 gun oscillator)','https://www.nordson.com/en/divisions/industrial-coating-solutions/support/case-studies/powder-coating-wheels-for-cars-and-trucks'],['AkzoNobel – TDS Interpon A4740 acrylic clear wheel','https://powdercoatings.brand.akzonobel.com/m/74de8f1f72985f8d/original/Interpon-A4740-CZ003Q.pdf'],['Products Finishing – Recessed areas / Faraday','https://pfonline.com/articles/powder-coating-clinic-how-to-get-powder-into-recessed-areas'],['Products Finishing – Inside corners','https://pfonline.com/articles/getting-better-powder-coverage-in-inside-corners'],['Products Finishing – Transfer efficiency','https://pfonline.com/articles/measuring-and-controlling-transfer-efficiency'],['Products Finishing – Back-ionization','https://pfonline.com/articles/what-is-back-ionization'],['US 8166912 – Faraday cage & lines of force','https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8166912'],['US 12569872 – Coating booth for vehicle rims','https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12569872'],['US 11577266 – Powder plant, rim spindle stations','https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11577266'],['Sundial – Gun technique (reversal, rotation)','https://sundialpowdercoating.com/articles/how-to-apply-powder-coating-gun-technique'],['Powdercoating.blog – Faraday in spoke pockets','https://powdercoating.blog/en/2026/02/28/powder-coating-peeling-aluminum-wheels/'],['Dürr – Wheel painting (Ronal)','https://www.mfn.li/archive/issue_view/1798']];
+$('src').innerHTML=SRC.map(([l,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('');
+
 /* ---------- presets & copy ---------- */
 const lsP=()=>{try{return JSON.parse(localStorage.getItem('pcwheelp')||'[]')}catch(e){return[]}};
 function renderP(){const L=lsP();$('pl').innerHTML=L.length?L.map((p,i)=>`<div class="bar" style="margin-top:6px"><span style="flex:1">${esc(p.name)}</span><button data-pl="${i}">${esc(t('load'))}</button><button data-pd="${i}">${esc(t('del'))}</button></div>`).join(''):`<p class="mut">${esc(t('noset'))}</p>`}
 $('ps').addEventListener('click',()=>{const name=$('pn').value.trim();if(!name)return;const L=lsP();L.unshift({name,W:{...W},G:G.map(g=>({...g}))});try{localStorage.setItem('pcwheelp',JSON.stringify(L.slice(0,30)))}catch(e){}$('pn').value='';renderP()});
-$('pl').addEventListener('click',e=>{const L=lsP(),i=e.target.dataset.pl,d=e.target.dataset.pd;if(i!=null){const p=L[+i];if(!p)return;Object.assign(W,WDEF,p.W);G=p.G.map((g,j)=>({...GDEF[j],...g}));buildCtl();changed(1)}
+$('pl').addEventListener('click',e=>{const L=lsP(),i=e.target.dataset.pl,d=e.target.dataset.pd;if(i!=null){const p=L[+i];if(!p)return;Object.assign(W,WDEF,p.W);G=p.G.slice(0,GMAX).map((g,j)=>({...(GDEF[j]||ROLES[j]),...g}));SEL=0;buildView();buildCtl();changed(1)}
  if(d!=null){L.splice(+d,1);try{localStorage.setItem('pcwheelp',JSON.stringify(L))}catch(err){}renderP()}});
-$('breset').addEventListener('click',()=>{W={...WDEF};G=GDEF.map(g=>({...g}));SEL=0;buildCtl();changed(1)});
+$('breset').addEventListener('click',()=>{W={...WDEF};G=GDEF.map(g=>({...g}));SEL=0;buildView();buildCtl();changed(1)});
 $('bcp').addEventListener('click',async()=>{const z=ST;const txt=`Wheel ${W.d}" · ${W.n} spoke · ${n1(W.dw,1)} s/gun\n`+G.map((g,i)=>`Gun ${i+1} ${g.on?'':'('+t('off')+') '}${g.mv?'MOVE '+n1(g.r1,1)+'–'+n1(g.r2,1):'FIX '+n1(g.r1,1)} cm · ${g.dir===0?t('d_0'):g.ta+'° '+(g.dir>0?'→CCW':'→CW')} · rad ${g.rad}° · ${g.dist} cm · ${g.q} g/min · ${g.rot<0?'CW':'CCW'} ${g.rpm} rpm`).join('\n')+'\n'+ZK.map(k=>`${t(ZN[k])} ${n1(z[k].m,0)} µm`).join(' · ')+`\n${t('k_ins')} ${n1(z.all.ins,0)}%`;
  try{await navigator.clipboard.writeText(txt);$('bcp').textContent=t('copied')}catch(e){}setTimeout(()=>$('bcp').textContent=t('copy'),1500)});
 
-function navh(){const n=document.querySelector('.nav'),h=getComputedStyle(n).position==='sticky'?n.offsetHeight:0;$('ctl').style.top=$('ctl').style.top;document.querySelector('.lft').style.top=(innerWidth>900?h+8:0)+'px';$('ctl').style.top=(h+8)+'px';$('ctl').style.maxHeight=`calc(100dvh - ${h+20}px)`}
+function navh(){const n=document.querySelector('.nav'),h=getComputedStyle(n).position==='sticky'?n.offsetHeight:0,wide=innerWidth>900;document.querySelector('.lft').style.top=(wide?h+8:0)+'px';$('ctl').style.top=wide?(h+8)+'px':'';$('ctl').style.maxHeight=wide?`calc(100dvh - ${h+20}px)`:''}
 addEventListener('resize',()=>{navh();drawSide()});
-buildCtl();recompute();legend();renderP();navh();requestAnimationFrame(loop);
+buildCtl();recompute();legend();renderP();buildSx();navh();requestAnimationFrame(loop);
 new ResizeObserver(()=>drawSide()).observe(document.body);
 }
 </script>
