@@ -24,6 +24,18 @@ button:hover{border-color:var(--acc)}button:focus-visible,select:focus-visible,i
 button.pri{background:var(--acc);color:#14183a;border-color:var(--acc);font-weight:700}
 .mut{color:var(--mut)}.band{padding:clamp(16px,3vw,32px) max(4vw,16px)}.wrap{max-width:1320px;margin:0 auto}
 .card{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:14px}
+#rpt{display:none}
+@media print{body>*:not(#rpt){display:none!important}#rpt{display:block;background:#fff;color:#111;font:10pt/1.4 'Red Hat Text',sans-serif}
+ #rpt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #rpt h1{font:800 18pt 'Red Hat Display',sans-serif;margin:0 0 2px;color:#111}#rpt h2{font:800 13pt 'Red Hat Display',sans-serif;margin:12px 0 6px;color:#111}#rpt h3{font:800 11pt 'Red Hat Display',sans-serif;margin:0 0 4px;color:#111}
+ #rpt .rm{color:#555;font-size:8.5pt}#rpt .pg{break-after:page}#rpt .pg:last-child{break-after:auto}
+ #rpt table{width:100%;border-collapse:collapse;font-size:8.5pt}#rpt th,#rpt td{border:1px solid #bbb;padding:3px 5px;color:#111;text-align:left}#rpt th{background:#eef0f6}#rpt td.n{text-align:right}
+ #rpt .k4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}#rpt .k4 div{border:1px solid #bbb;border-radius:5px;padding:4px 8px}#rpt .k4 b{display:block;font-size:14pt}
+ #rpt .r2{display:grid;grid-template-columns:34% 1fr;gap:12px;align-items:start}
+ #rpt .gg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#rpt .gc{border:1px solid #bbb;border-radius:6px;padding:6px;break-inside:avoid}
+ #rpt .im{background:#0a1230;border-radius:5px;overflow:hidden}#rpt .im img,#rpt .im svg{display:block;width:100%;height:auto}#rpt .im svg text{fill:#c9d1f5}
+ #rpt .g{color:#0a7a3e}#rpt .b{color:#b3261e}#rpt .w{color:#a56700}#rpt ul{margin:4px 0;padding-left:16px}#rpt li{margin:2px 0}
+ @page{size:A4 landscape;margin:10mm}html,body{background:#fff!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -64,7 +76,7 @@ button.pri{background:var(--acc);color:#14183a;border-color:var(--acc);font-weig
 </style>
 <main class="band"><div class="wrap">
  <div class="hd"><div><h1 data-t="title"></h1><p class="mut" data-t="sub"></p></div>
-  <div class="pre"><button id="bcp" data-t="copy"></button><button id="breset" data-t="reset"></button></div></div>
+  <div class="pre"><button class="pri" id="bpr" data-t="print"></button><button id="bcp" data-t="copy"></button><button id="breset" data-t="reset"></button></div></div>
  <div class="main">
   <section class="lft">
    <div class="fig" id="figw"><canvas id="wc" aria-label="Wheel"></canvas></div>
@@ -196,7 +208,8 @@ dg_none:['Tidak ada gun yang mengarah ke zona ini','No gun is aimed at this zone
 dg_cyc:['gerak gun terlalu lambat','gun motion too slow'],dg_cycx:['Selama di bawah gun hanya #1 siklus gerak; kurang dari 2 siklus bisa membuat lapisan tidak rata. Naikkan kecepatan gerak atau perpendek jarak gerak.','Only #1 motion cycles while the wheel is under the gun; fewer than 2 can leave uneven coating. Raise the travel speed or shorten the stroke.'],
 dg_rev:['putaran wheel terlalu sedikit','too few wheel rotations'],dg_revx:['Hanya #1 putaran selama di bawah gun; minimal 3 putaran agar merata keliling.','Only #1 rotations under the gun; at least 3 are needed for even coverage around the wheel.'],
 dg_close:['gun terlalu dekat','gun too close'],dg_closex:['Jarak di bawah 15 cm berisiko back-ionization dan orange peel.','Distances below 15 cm risk back-ionization and orange peel.'],
-off:['nonaktif','inactive'],
+off:['nonaktif','inactive'],print:['Cetak laporan / PDF','Print report / PDF'],rp_title:['Laporan simulasi gun wheel','Wheel gun simulation report'],rp_guns:['gun aktif','active guns'],rp_map:['Mapping posisi gun','Gun position mapping'],rp_par:['Parameter wheel & proses','Wheel & process parameters'],
+rp_pos:['Posisi','Position'],rp_rot:['Putaran','Rotation'],rp_dir:['Arah semprot','Spray direction'],rp_nocal:['Model belum dikalibrasi dengan pengukuran DFT; angka bersifat perkiraan.','The model has not been calibrated with DFT measurements; figures are estimates.'],
 cal_h:['Kalibrasi dari pengukuran DFT','Calibration from DFT measurements'],cal_p:['Setel simulator persis seperti setelan saat wheel dicat, lalu isi DFT terukur per zona untuk 1–3 wheel (rata-rata beberapa titik per zona). Portal menyetel faktor TE, faktor dinding window dan faktor handhole agar model cocok dengan lini.','Set the simulator exactly as when the wheels were coated, then enter the measured DFT per zone for 1–3 wheels (average of several points per zone). The portal tunes the TE factor, window wall factor and handhole factor so the model matches the line.'],
 cal_run:['Hitung kalibrasi','Calculate calibration'],cal_clr:['Kosongkan','Clear'],cal_empty:['Isi minimal 2 zona, lalu tekan “Hitung kalibrasi”.','Fill in at least 2 zones, then press “Calculate calibration”.'],cal_need:['Isi minimal 2 zona.','Fill in at least 2 zones.'],
 cal_res:['Hasil kalibrasi','Calibration result'],was:['sebelumnya','was'],cal_meas:['Terukur','Measured'],cal_bef:['Model sebelum','Model before'],cal_aft:['Model sesudah','Model after'],
@@ -526,6 +539,34 @@ $('cgo').addEventListener('click',()=>{const y={};for(const k of ZK){const v=[0,
   <div class="scroll" style="margin-top:10px"><table><thead><tr><th>${esc(t('zone'))}</th><th>${esc(t('cal_meas'))}</th><th>${esc(t('cal_bef'))}</th><th>${esc(t('cal_aft'))}</th></tr></thead><tbody>${ZK.map(k=>`<tr><td>${esc(t(ZN[k]))}</td><td>${y[k]!=null?n1(y[k],0):'–'}</td><td>${n1(m[k],0)}</td><td>${n1(after(k),0)}</td></tr>`).join('')}</tbody></table></div>
   <p class="mut" style="font-size:14px">${esc(t(r1/my>0.15?'cal_bad':'cal_ok'))}</p><div class="bar"><button class="pri" id="cap">${esc(t('cal_apply'))}</button></div></div>`});
 $('cout').addEventListener('click',e=>{if(e.target.id!=='cap'||!window._cal)return;const c=window._cal;W.kal=c.kal;W.fw=c.fw;W.fh=c.fh;try{localStorage.setItem('pcwcalrec',JSON.stringify({at:Date.now(),...c}))}catch(err){}buildCtl();changed(1);buildCal();e.target.textContent='✓';e.target.disabled=true});
+
+/* ---------- report / PDF ---------- */
+function snapWheel(v){const old=$('view').value,oph=ph;$('view').value=v;if(v==='t')ph=act().length+0.5;draw();const w=cv.width,h=cv.height,sq=Math.min(w,h),oc=document.createElement('canvas');oc.width=oc.height=sq;oc.getContext('2d').drawImage(cv,(w-sq)/2,(h-sq)/2,sq,sq,0,0,sq,sq);const url=oc.toDataURL('image/png');$('view').value=old;ph=oph;return url}
+function snapSide(i){const o=SEL;SEL=i;drawSide();const sv=$('sv'),w=sv.clientWidth||400,h=sv.clientHeight||170,html=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${sv.innerHTML}</svg>`;SEL=o;drawSide();return html}
+$('bpr').addEventListener('click',()=>{const old=$('rpt');if(old)old.remove();const z=ST,A=act(),ds=g=>g.dir===0?t('d_0'):`${g.ta}° ${g.dir>0?'→ CCW':'→ CW'}`;
+ const d=new Date(),dstr=d.toLocaleDateString(LANG==='en'?'en-GB':'id-ID',{day:'numeric',month:'long',year:'numeric'});let low=ZK[0];for(const k of ZK)if(z[k].m<z[low].m)low=k;
+ const pw=G.reduce((s,g)=>s+(g.on?g.q*W.dw/60:0),0),cls=v=>v<W.tmin?'b':v>W.tmax?'w':'g';
+ const zrows=ZK.map(k=>`<tr><td>${esc(t(ZN[k]))}</td><td class="n ${cls(z[k].m)}">${n1(z[k].m,0)}</td><td class="n">${n1(z[k].mn,0)}</td><td class="n">${n1(z[k].mx,0)}</td><td class="n">${n1(z[k].ins,0)}%</td>${G.map((g,i)=>`<td class="n">${g.on?n1(gc(k,i,g.q),0):'–'}</td>`).join('')}</tr>`).join('');
+ const dg=[...$('dg').querySelectorAll('li')].map(li=>`<li><b>${esc(li.querySelector('b').textContent)}</b> — ${esc(li.querySelector('span').textContent)}</li>`).join('');
+ const cards=G.map((g,i)=>`<div class="gc"><h3><span style="color:${GC[i]}">●</span> Gun ${i+1} · ${g.mv?'MOVE':'FIX'}${g.on?'':' ('+esc(t('off'))+')'}</h3>
+  <div class="rm">${esc(t('g_tgt'))}: ${esc(g.tz||'–')}</div>
+  <table style="margin:4px 0"><tbody><tr><th>${esc(t('rp_pos'))}</th><td>${g.mv?n1(g.r1,1)+'–'+n1(g.r2,1):n1(g.r1,1)} cm</td><th>${esc(t('rp_rot'))}</th><td>${g.rot<0?'CW':'CCW'} · ${g.rpm} rpm</td></tr>
+  <tr><th>${esc(t('rp_dir'))}</th><td>${esc(ds(g))}</td><th>${esc(t('g_rad'))}</th><td>${g.rad}°</td></tr><tr><th>${esc(t('g_dist'))}</th><td>${g.dist} cm</td><th>${esc(t('g_q'))}</th><td>${g.q} g/min</td></tr></tbody></table>
+  <div class="r2" style="grid-template-columns:1fr 1fr"><div class="im">${snapSide(i)}</div><div class="im"><img src="${snapWheel(String(i))}" alt=""></div></div>
+  <div class="rm" style="margin-top:3px">${ZK.map(k=>`${esc(t(ZN[k]))} ${n1(g.on?gc(k,i,g.q):0,0)} µm`).join(' · ')}</div></div>`).join('');
+ let cal=null;try{cal=JSON.parse(localStorage.getItem('pcwcalrec')||'null')}catch(e){}
+ const prm=WF.filter(c=>c.length>1).map(([k,l,u])=>`<tr><td>${esc(t(l))}</td><td class="n">${n1(W[k],Number.isInteger(W[k])?0:2)} ${esc(u==='inch'?t('inch'):u)}</td></tr>`).join('');
+ const r=document.createElement('div');r.id='rpt';
+ r.innerHTML=`<div class="pg"><h1>${esc(t('rp_title'))}</h1><div class="rm">${esc(dstr)} · Wheel ${W.d}" · ${W.n} spoke · ${A.length} ${esc(t('rp_guns'))} · nosusiwi.github.io/coating/wheel.html</div>
+  <div class="k4"><div><b>${n1(z.all.ins,0)}%</b>${esc(t('k_ins'))}</div><div><b>${n1(z[low].m,0)} µm</b>${esc(t('k_min'))} · ${esc(t(ZN[low]))}</div><div><b>${n1(z.all.cov,1)}%</b>${esc(t('k_cov'))}</div><div><b>${n1(pw,0)} g</b>${esc(t('k_pw'))}</div></div>
+  <div class="r2"><div class="im"><img src="${snapWheel('t')}" alt=""></div><div><h2 style="margin-top:0">${esc(t('zones_h'))} (µm) · ${esc(t('p_tgt'))} ${W.tgt} (${W.tmin}–${W.tmax})</h2>
+  <table><thead><tr><th>${esc(t('zone'))}</th><th>${esc(t('avg'))}</th><th>${esc(t('mn'))}</th><th>${esc(t('mx'))}</th><th>${esc(t('spec'))}</th>${G.map((g,i)=>`<th>G${i+1}</th>`).join('')}</tr></thead><tbody>${zrows}</tbody></table>
+  <h2>${esc(t('diag_h'))}</h2><ul>${dg}</ul></div></div></div>
+  <div class="pg"><h1>${esc(t('rp_map'))}</h1><div class="rm">${esc(t('zones_note'))}</div><div class="gg" style="margin-top:6px">${cards}</div></div>
+  <div class="pg"><h1>${esc(t('rp_par'))}</h1><div class="r2" style="grid-template-columns:1fr 1fr"><table><tbody>${prm}</tbody></table>
+  <div><h2 style="margin-top:0">${esc(t('cal_h'))}</h2><p>${cal?esc(`${t('cal_last')}: ${new Date(cal.at).toLocaleDateString(LANG==='en'?'en-GB':'id-ID')} · TE ×${n1(cal.kal,2)} · ${t('p_fw')} ${n1(cal.fw,2)} · ${t('p_fh')} ${n1(cal.fh,2)}`):esc(t('rp_nocal'))}</p>
+  <h2>${esc(t('model_h'))}</h2><p class="rm">${esc(t('model_p'))}</p></div></div></div>`;
+ document.body.appendChild(r);legend();setTimeout(()=>{try{window.print()}catch(e){}},400)});
 
 /* ---------- presets & copy ---------- */
 const lsP=()=>{try{return JSON.parse(localStorage.getItem('pcwheelp')||'[]')}catch(e){return[]}};
