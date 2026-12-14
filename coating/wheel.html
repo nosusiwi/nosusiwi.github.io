@@ -419,14 +419,21 @@ function draw(){const[Wd,H,dp]=fit(cv);cx.setTransform(dp,0,0,dp,0,0);cx.fillSty
  cx.fillStyle='#0a1230';cx.beginPath();cx.arc(0,0,bore*k,0,7);cx.fill();cx.strokeStyle='#c9d1f5';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,R*k,0,7);cx.stroke();
  cx.restore();
  const A=act(),cur=Math.floor(ph),vw=$('view').value,gi=vw==='a'?SEL:vw==='t'?(cur<A.length?A[cur]:null):+vw;
- const gun=(gi,dim,lab)=>{const g=G[gi],rt=g.mv?g.r1+(g.r2-g.r1)*(0.5-0.5*Math.cos(VT*g.v/Math.max(.5,Math.abs(g.r2-g.r1))*Math.PI)):g.r1,{A:Ap,d,Gp}=gunGeo(g,rt),sx=x=>ox+x*k,sy=y=>oy-y*k,s=g.dist*Math.tan(g.spr*Math.PI/360)*k;
+ const LB=[],gun=(gi,dim,lab)=>{const g=G[gi],rt=g.mv?g.r1+(g.r2-g.r1)*(0.5-0.5*Math.cos(VT*g.v/Math.max(.5,Math.abs(g.r2-g.r1))*Math.PI)):g.r1,{A:Ap,d,Gp}=gunGeo(g,rt),sx=x=>ox+x*k,sy=y=>oy-y*k,s=g.dist*Math.tan(g.spr*Math.PI/360)*k;
   const gr=cx.createRadialGradient(sx(Ap[0]),sy(Ap[1]),0,sx(Ap[0]),sy(Ap[1]),s);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.globalAlpha=dim?.45:1;if(!dim){cx.fillStyle=gr;cx.beginPath();cx.arc(sx(Ap[0]),sy(Ap[1]),s,0,7);cx.fill()}
   cx.strokeStyle=GC[gi];cx.lineWidth=3;cx.beginPath();cx.moveTo(sx(Gp[0]),sy(Gp[1]));cx.lineTo(sx(Ap[0]),sy(Ap[1]));cx.stroke();
   cx.fillStyle=GC[gi];cx.beginPath();cx.arc(sx(Gp[0]),sy(Gp[1]),dim?7:9,0,7);cx.fill();cx.strokeStyle='#0a1230';cx.lineWidth=2;cx.stroke();
-  if(lab){cx.font='800 11px "Red Hat Text",sans-serif';cx.fillStyle='#0a1230';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(gi+1,sx(Gp[0]),sy(Gp[1])+.5);cx.textAlign='start';cx.textBaseline='alphabetic'}
+  if(lab)LB.push({gi,x:sx(Gp[0]),y:sy(Gp[1]),dim});
   if(g.mv){cx.strokeStyle=GC[gi];cx.globalAlpha=dim?.3:.6;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(sx(g.r1),sy(0)+14);cx.lineTo(sx(g.r2),sy(0)+14);cx.stroke();cx.setLineDash([])}cx.globalAlpha=1};
  if(vw==='a')A.filter(i=>i!==SEL).forEach(i=>gun(i,1,1));
- if(gi!=null&&(vw!=='a'||G[gi].on)){gun(gi,0,vw==='a');const g=G[gi];
+ if(gi!=null&&vw==='a'&&G[gi].on)gun(gi,0,1);
+ if(LB.length){const P=[],ok=(x,y)=>x>12&&x<Wd-12&&y>12&&y<H-12&&P.every(q=>Math.hypot(q[0]-x,q[1]-y)>=21);
+  LB.sort((a,b)=>a.dim-b.dim).forEach(L=>{let vx=L.x-ox,vy=L.y-oy,n=Math.hypot(vx,vy);if(n<1){vx=1;vy=0;n=1}const b0=Math.atan2(vy/n,vx/n);let X=L.x,Y=L.y;
+   if(!ok(X,Y)){out:for(const d of[24,46,68,90])for(const da of[0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,3.14]){const x=L.x+d*Math.cos(b0+da),y=L.y+d*Math.sin(b0+da);if(ok(x,y)){X=x;Y=y;break out}}}
+   P.push([X,Y]);if(X!==L.x||Y!==L.y){cx.strokeStyle=GC[L.gi];cx.lineWidth=1.5;cx.globalAlpha=L.dim?.6:1;cx.beginPath();cx.moveTo(L.x,L.y);cx.lineTo(X,Y);cx.stroke();cx.globalAlpha=1}
+   cx.fillStyle=GC[L.gi];cx.beginPath();cx.arc(X,Y,L.dim?8:10,0,7);cx.fill();cx.strokeStyle=L.dim?'#0a1230':'#fff';cx.lineWidth=2;cx.stroke();
+   cx.font=`800 ${L.dim?11:12}px "Red Hat Text",sans-serif`;cx.fillStyle='#0a1230';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(L.gi+1,X,Y+.5);cx.textAlign='start';cx.textBaseline='alphabetic'})}
+ if(gi!=null&&(vw!=='a'||G[gi].on)){if(vw!=='a')gun(gi,0,0);const g=G[gi];
   const rr=R*k+16,dir=g.rot;cx.strokeStyle='#e9edff';cx.lineWidth=2;cx.beginPath();cx.arc(ox,oy,rr,-2.4,-0.8);cx.stroke();const ea=dir<0?-0.8:-2.4,px=ox+rr*Math.cos(ea),py=oy+rr*Math.sin(ea),tg=dir<0?[-Math.sin(ea),Math.cos(ea)]:[Math.sin(ea),-Math.cos(ea)];
   cx.fillStyle='#e9edff';cx.beginPath();cx.moveTo(px+tg[0]*10,py+tg[1]*10);cx.lineTo(px-tg[1]*6,py+tg[0]*6);cx.lineTo(px+tg[1]*6,py-tg[0]*6);cx.fill();
   cx.font='700 14px "Red Hat Text",sans-serif';cx.fillText(`${vw==='a'?'Gun '+(gi+1)+' · ':''}${dir<0?'CW':'CCW'} · ${g.rpm} rpm`,ox-(vw==='a'?62:40),oy-rr-8)}
