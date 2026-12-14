@@ -71,6 +71,7 @@ button.pri{background:var(--acc);color:#14183a;border-color:var(--acc);font-weig
    <div class="bar"><button class="pri" id="bp" style="min-width:90px"></button><button id="br" data-t="restart"></button>
     <select id="view" aria-label="View"></select><select id="sp" aria-label="Speed"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
     <span class="mut" id="stl" style="margin-left:auto;font-size:14px"></span></div>
+   <div class="svw"><div class="svh"><b id="svt"></b><span class="mut" id="svs"></span></div><div class="sv"><svg id="sv"></svg></div><div class="gcz" id="gcz"></div></div>
    <div class="leg" id="leg"></div><div class="legl" id="legl"></div>
    <div class="kpi" id="kpi"></div>
    <div class="zt" id="ztw"></div>
@@ -145,7 +146,12 @@ input[type=range]{width:100%;height:30px;accent-color:var(--acc);margin:0}
 .sel select{min-height:42px;font-size:16px;border-radius:10px;background:var(--pan2);border:1px solid var(--ln);padding:0 8px;max-width:62%}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px;min-height:32px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .dis{opacity:.4;pointer-events:none}
-.sv{position:relative;height:230px;background:#0a1230;border-radius:10px;margin-bottom:10px}.sv svg{position:absolute;inset:0;width:100%;height:100%}
+.svw{margin-top:8px;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:8px 10px}
+.svh{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;justify-content:space-between;font-size:13px}.svh b{font:800 16px "Red Hat Display",sans-serif}
+.sv{position:relative;height:clamp(150px,24vh,210px);background:#0a1230;border-radius:8px;margin-top:6px}
+.gcz{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:6px;font-size:12px;text-align:center}.gcz div{background:var(--pan2);border-radius:6px;padding:3px 2px;line-height:1.25}.gcz b{display:block;font-size:14px;color:var(--ink)}.gcz span{color:var(--mut)}
+@media(min-width:901px){#ctl .tabs{position:sticky;top:-14px;z-index:3;background:var(--pan);margin:-14px -14px 10px;padding:12px 14px 10px;border-bottom:1px solid var(--ln)}}
+@media(max-width:900px){.sv{height:110px}.svw{padding:6px 8px}.gcz{font-size:11px}.gcz b{font-size:12px}}.sv svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mut);paint-order:stroke;stroke:#0a1230;stroke-width:4px}
 </style>
 
@@ -163,7 +169,7 @@ station:['Stasiun','Station'],done:['Selesai, semua gun','Done, all guns'],
 k_ins:['luas dalam spek','area in spec'],k_min:['zona terendah','lowest zone'],k_cov:['CoV keseragaman','CoV uniformity'],k_pw:['powder per wheel','powder per wheel'],
 z_hub:['Hub','Hub'],z_spoke:['Spoke (muka)','Spoke (face)'],z_wkn:['Window kanan','Window right'],z_wkr:['Window kiri','Window left'],z_hh:['Handhole','Handhole'],z_fl:['Flensa','Flange'],
 zones_h:['DFT per zona','DFT by zone'],zone:['Zona','Zone'],avg:['Rata-rata','Average'],mn:['Min','Min'],mx:['Maks','Max'],spec:['Dalam spek','In spec'],contrib:['Kontribusi gun','Gun contribution'],
-zones_note:['Window kanan = dinding samping spoke yang menghadap arah putar CW; window kiri = yang menghadap CCW. Handhole = dinding ujung luar window (menghadap ke pusat). Flensa = muka rim di luar window.','Window right = spoke side wall facing the CW direction; window left = facing CCW. Handhole = outer end wall of the window (facing the centre). Flange = rim face outside the windows.'],
+gc_note:['µm dari gun ini · % dari total zona','µm from this gun · % of zone total'],zones_note:['Window kanan = dinding samping spoke yang menghadap arah putar CW; window kiri = yang menghadap CCW. Handhole = dinding ujung luar window (menghadap ke pusat). Flensa = muka rim di luar window.','Window right = spoke side wall facing the CW direction; window left = facing CCW. Handhole = outer end wall of the window (facing the centre). Flange = rim face outside the windows.'],
 diag_h:['Diagnosis','Diagnosis'],
 g_gun:['Gun','Gun'],g_act:['Aktif','Active'],g_type:['Tipe','Type'],t_move:['MOVE (bergerak)','MOVE (moving)'],t_fix:['FIX (diam)','FIX (fixed)'],
 g_r1:['Radius target awal','Target radius start'],g_r2:['Radius target akhir','Target radius end'],g_r:['Radius target','Target radius'],g_v:['Kecepatan gerak gun','Gun travel speed'],
@@ -266,7 +272,7 @@ function zstats(Dv){const o={};for(const z of ZK){let a=0,s=0,mn=1e9,mx=0,ins=0;
  let A=0,S=0,S2=0,I=0;E.forEach((e,i)=>{const v=Dv[i];A+=e.a;S+=v*e.a;S2+=v*v*e.a;if(v>=W.tmin&&v<=W.tmax)I+=e.a});const m=S/A;o.all={m,cov:Math.sqrt(Math.max(0,S2/A-m*m))/m*100,ins:I/A*100};return o}
 function gc(zone,g,q){let a=0,s=0;E.forEach((e,i)=>{if(e.z!==zone)return;a+=e.a;s+=M[i][g]*q*e.a});return a?s/a:0}
 let COLS=[];
-function recompute(){E=elements();COLS=G.map(g=>colOf(g,E));M=E.map((e,i)=>Float64Array.from(COLS,c=>c[i]));D=dft(G.map(g=>g.q));ST=zstats(D);report();drawSide()}
+function recompute(){setTimeout(gunChips,0);E=elements();COLS=G.map(g=>colOf(g,E));M=E.map((e,i)=>Float64Array.from(COLS,c=>c[i]));D=dft(G.map(g=>g.q));ST=zstats(D);report();drawSide()}
 
 /* ---------- colours ---------- */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -286,7 +292,6 @@ function buildCtl(){const g=G[SEL],R=Rr();
  let h=`<div class="tabs" id="tabs">${G.map((x,i)=>`<button data-tab="${i}" class="${i===SEL?'on':''} ${x.on?'':'off'}"><i style="background:${GC[i]}"></i>${esc(t('g_gun'))} ${i+1}</button>`).join('')}${G.length<GMAX?`<button id="gadd" title="${esc(t('g_add'))}">+ ${esc(t('g_gun'))}</button>`:''}</div>
  <fieldset><legend>${esc(t('g_gun'))} ${SEL+1} · ${g.mv?'MOVE':'FIX'}</legend>
  <p class="mut" style="margin:0 0 8px;font-size:14px">${esc(t('g_tgt'))}: <span id="tzv">${esc(LANG==='en'?g.tz.replace(/kanan/g,'right').replace(/kiri/g,'left').replace(/[Ff]lensa/g,m=>m[0]==='F'?'Flange':'flange'):g.tz)}</span></p>
- <div class="sv"><svg id="sv"></svg></div>
  <div class="bar" style="margin:0 0 8px;justify-content:space-between"><label class="chk" style="margin:0"><input type="checkbox" id="g_on" ${g.on?'checked':''}> ${esc(t('g_act'))}</label>${G.length>1?`<button id="gdel" style="min-height:36px">${esc(t('g_del'))}</button>`:''}</div>
  <div class="sel"><label for="g_mv">${esc(t('g_type'))}</label><select id="g_mv"><option value="1" ${g.mv?'selected':''}>${esc(t('t_move'))}</option><option value="0" ${g.mv?'':'selected'}>${esc(t('t_fix'))}</option></select></div>
  <div class="sel"><label for="g_rot">${esc(t('g_rot'))}</label><select id="g_rot"><option value="-1" ${g.rot<0?'selected':''}>${esc(t('rot_cw'))}</option><option value="1" ${g.rot>0?'selected':''}>${esc(t('rot_ccw'))}</option></select></div>
@@ -310,11 +315,12 @@ $('ctl').addEventListener('change',e=>{const el=e.target;
 $('ctl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('num'))e.target.blur()});
 $('ctl').addEventListener('click',e=>{setTimeout(buildSx,0);if(e.target.id==='gadd'){const r=ROLES[G.length%ROLES.length];G.push({...r});SEL=G.length-1;buildView();buildCtl();changed(1);return}
  if(e.target.id==='gdel'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=t('sure');return}G.splice(SEL,1);SEL=Math.max(0,SEL-1);buildView();buildCtl();changed(1);return}
- const b=e.target.closest('[data-tab]');if(!b)return;SEL=+b.dataset.tab;buildCtl();drawSide()});
+ const b=e.target.closest('[data-tab]');if(!b)return;SEL=+b.dataset.tab;buildCtl();focusGun()});
+function focusGun(){$('view').value=String(SEL);legend();restart();drawSide();gunChips()}
 
 /* ---------- side view ---------- */
 function drawSide(){const sv=$('sv');if(!sv)return;const g=G[SEL],R=Rr(),Wd=sv.clientWidth||320,H=sv.clientHeight||190;
- const Lv=Math.min(g.dist,12),zt=W.dish+Lv+5,zb=-W.tw-3,k=Math.min((Wd-30)/(R+8),(H-36)/(zt-zb)),ox=14,X=r=>ox+r*k,Y=z=>H-14-(z-zb)*k;
+ const Lv=Math.min(g.dist,9),zt=W.dish+Lv+2,zb=-W.tw-1.5,k=Math.min((Wd-24)/(R+3),(H-20)/(zt-zb)),ox=Math.max(10,(Wd-(R+3)*k)/2),X=r=>ox+r*k,Y=z=>H-12-(z-zb)*k;
  const rwc=Math.min(W.rw,R-1),bore=Math.min(W.rh*.5,R*.07);
  let s=`<rect x="${X(bore)}" y="${Y(0)}" width="${(W.rh-bore)*k}" height="${W.tw*k}" fill="#56607e"/>`;
  s+=`<polygon points="${X(W.rh)},${Y(0)} ${X(rwc)},${Y(W.dish)} ${X(rwc)},${Y(W.dish-W.tw)} ${X(W.rh)},${Y(-W.tw)}" fill="#6d779a"/>`;
@@ -324,12 +330,16 @@ function drawSide(){const sv=$('sv');if(!sv)return;const g=G[SEL],R=Rr(),Wd=sv.c
  for(const rt of rts){const{A,d}=gunGeo(g,rt),Gp=[A[0]-Lv*d[0],A[1]-Lv*d[1],A[2]-Lv*d[2]],hs=Math.tan(g.spr*Math.PI/360),gx=X(Gp[0]),gy=Y(Gp[2]),pr=[d[0],d[2]],pl=Math.hypot(...pr)||1,ux=pr[0]/pl,uz=pr[1]/pl,L=Lv*1.15;
   const ex1=Gp[0]+L*(ux-uz*hs),ez1=Gp[2]+L*(uz+ux*hs),ex2=Gp[0]+L*(ux+uz*hs),ez2=Gp[2]+L*(uz-ux*hs);
   s+=`<polygon points="${gx},${gy} ${X(ex1)},${Y(ez1)} ${X(ex2)},${Y(ez2)}" fill="${GC[SEL]}" opacity=".22"/><line x1="${gx}" y1="${gy}" x2="${X(A[0])}" y2="${Y(A[2])}" stroke="${GC[SEL]}" stroke-width="2"/><circle cx="${gx}" cy="${gy}" r="6" fill="${GC[SEL]}" stroke="#0a1230" stroke-width="2"/>`}
- if(g.mv)s+=`<line x1="${X(g.r1)}" y1="${H-6}" x2="${X(g.r2)}" y2="${H-6}" stroke="${GC[SEL]}" stroke-width="3"/><text x="14" y="16">MOVE ${n1(g.r1,1)}–${n1(g.r2,1)} cm</text>`;
- const tdesc=g.dir===0?t('d_0'):`${g.ta}° ${g.dir>0?'→ CCW':'→ CW'}`;
- s+=`<text x="${Wd-8}" y="16" text-anchor="end">${esc(t('g_gun'))} ${SEL+1} · ${esc(tdesc)} · ${g.rot<0?'CW':'CCW'} ${g.rpm} rpm</text><text x="${Wd-8}" y="34" text-anchor="end">${esc(t('g_dist'))} ${g.dist} cm${g.dist>Lv?' ('+esc(t('notscale'))+')':''}</text>`;
+ if(g.mv)s+=`<line x1="${X(g.r1)}" y1="${H-4}" x2="${X(g.r2)}" y2="${H-4}" stroke="${GC[SEL]}" stroke-width="3"/>`;
+
+
  s+=`<text x="${X(W.rh/2)}" y="${Y(-W.tw)+14}" text-anchor="middle">hub</text><text x="${X((rwc+R)/2)}" y="${Y(W.dish-W.hh)+14}" text-anchor="middle">${esc(t('z_fl'))}</text>`;
  sv.innerHTML=s}
 
+/* ---------- per-gun analysis ---------- */
+function gunChips(){if(!E.length)return;const g=G[SEL];$('svt').textContent=`${t('g_gun')} ${SEL+1} · ${g.mv?'MOVE':'FIX'}${g.on?'':' ('+t('off')+')'}`;
+ const td=g.dir===0?t('d_0'):`${g.ta}° ${g.dir>0?'→CCW':'→CW'}`;$('svs').textContent=`${g.mv?n1(g.r1,1)+'–'+n1(g.r2,1):n1(g.r1,1)} cm · ${td} · rad ${g.rad}° · ${g.dist} cm${g.dist>9?'*':''} · ${n1(g.q,0)} g/min · ${g.rot<0?'CW':'CCW'} ${g.rpm} rpm`;
+ $('gcz').innerHTML=ZK.map(k=>{const v=g.on?gc(k,SEL,g.q):0,tot=ST[k].m||1;return`<div><span>${esc(t(ZN[k]))}</span><b>${n1(v,0)}</b><span>${n1(v/tot*100,0)}%</span></div>`}).join('')}
 /* ---------- report ---------- */
 function report(){const z=ST,R=Rr();let low=null;for(const k of ZK)if(!low||z[k].m<z[low].m)low=k;
  const pw=G.reduce((s,g)=>s+(g.on?g.q*W.dw/60:0),0);
@@ -393,7 +403,7 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;
  draw();requestAnimationFrame(loop)}
 function buildView(){const v=$('view').value;$('view').innerHTML=`<option value="t">${esc(t('v_total'))}</option>`+G.map((g,i)=>`<option value="${i}">${esc(t('v_gun'))} ${i+1}</option>`).join('');$('view').value=(v&&(v==='t'||+v<G.length))?v:'t'}
 buildView();
-$('view').addEventListener('change',()=>{legend();restart()});
+$('view').addEventListener('change',()=>{const v=$('view').value;if(v!=='t'){SEL=+v;buildCtl();drawSide();gunChips()}legend();restart()});
 $('bp').textContent=t('pause');$('bp').addEventListener('click',()=>{run=!run;$('bp').textContent=run?t('pause'):t('play')});
 $('br').addEventListener('click',()=>{restart();run=true;$('bp').textContent=t('pause')});
 
