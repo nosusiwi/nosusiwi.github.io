@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi gun wheel</title>
+<meta name="claude:search" content="Simulator gun powder coating untuk velg (wheel) dengan 6 gun bergerak dan diam, arah putar CW atau CCW, sudut miring gun, dan peta ketebalan film per zona hub, spoke, window, handhole dan flensa. Animasi wheel berputar di tiap stasiun gun, kontribusi tiap gun per zona, diagnosis dan optimasi debit. Mirip mapping posisi gun clear coating wheel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a wheel coating line, precise
+   IDEA the gun mapping sheet of the line: wheel face top view + side section per gun
+   PICTURE a spinning wheel whose spokes, walls and flange fill with DFT colour station by station
+   COLOUR navy ground, spec scale blue/teal/green/yellow/red, one colour per gun
+   TYPE Red Hat Display 800 + Red Hat Text
+   LAYOUT laptop: wheel + zones left (sticky), gun and wheel settings right (scroll); phone: wheel sticky on top */
+:root{color-scheme:dark;--bg:#0b1433;--pan:#111c45;--pan2:#16235a;--ln:#2a3a7a;--ink:#e9edff;--mut:#a9b3dc;--acc:#f7e463;--ok:#6fd3a0;--wr:#f7c948;--bd:#ff6b57}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--pan2);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:#14183a;border-color:var(--acc);font-weight:700}
+.mut{color:var(--mut)}.band{padding:clamp(16px,3vw,32px) max(4vw,16px)}.wrap{max-width:1320px;margin:0 auto}
+.card{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.nav{position:sticky;top:0;z-index:20;background:#081029;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:6px 18px;padding:0 max(4vw,16px);flex-wrap:wrap}
+.nav .brand{font:800 18px "Red Hat Display",sans-serif;display:flex;gap:10px;align-items:center;padding:10px 0;white-space:nowrap}
+.nav .brand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#3b4fd8,#4fc1c6 45%,#f7e463 75%,#e8452c)}
+.nav .scroll{display:flex;gap:2px;flex:1;overflow-x:auto}
+.nav a{flex:none;color:var(--mut);text-decoration:none;padding:0 12px;min-height:48px;display:flex;align-items:center;border-bottom:3px solid transparent;font-weight:500}
+.nav a:hover{color:var(--ink)}.nav a[aria-current]{color:var(--ink);border-color:var(--acc)}
+@media(max-width:600px){.nav{position:static;gap:0}.nav .scroll{flex-basis:100%;margin-inline:-8px}}
+</style>
+<nav class="nav"><div class="brand"><i></i>Powder Coating Lab<button id="lang" style="min-height:34px;padding:0 10px;font-size:14px;font-weight:700;margin-left:6px">EN</button></div>
+<div class="scroll"><a href="index.html#beranda" data-t="nav_home"></a><a href="index.html#simulasi" data-t="nav_panel"></a><a href="wheel.html" aria-current="page" data-t="nav_wheel"></a><a href="index.html#optimasi" data-t="nav_opt"></a><a href="index.html#kalibrasi" data-t="nav_cal"></a><a href="index.html#panduan" data-t="nav_guide"></a></div></nav>
+
+<style>
+.hd{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
+.hd h1{font-size:clamp(30px,4vw,44px)}.hd p{margin:6px 0 0;max-width:70ch}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.main{display:grid;gap:0 20px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;margin-top:14px}
+.lft{position:sticky;top:60px}
+#ctl{max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain;position:sticky;top:60px;scrollbar-width:thin}
+.fig{position:relative;aspect-ratio:1/1;max-height:min(62vh,560px);margin:0 auto;border-radius:12px;overflow:hidden;background:#0a1230}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.bar select{min-height:44px;border-radius:10px;background:var(--pan2);border:1px solid var(--ln);padding:0 10px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.kpi div{background:var(--pan2);border-radius:10px;padding:8px 10px}.kpi b{display:block;font:800 clamp(20px,2.4vw,28px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}.kpi span{font-size:13px;color:var(--mut)}
+.kpi .big b{color:var(--acc)}
+.leg{height:10px;border-radius:5px;margin-top:10px}.legl{position:relative;height:18px;font-size:13px;color:var(--mut)}.legl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.lft{position:sticky;top:0;z-index:8;background:var(--bg);padding-bottom:6px;box-shadow:0 10px 14px -12px #000}#ctl{position:static;max-height:none;overflow:visible;margin-top:12px}.fig{max-height:28vh}.kpi{grid-template-columns:1fr 1fr;margin-top:6px}.kpi div:nth-child(n+3){display:none}.kpi b{font-size:18px}.zt{display:none}.legl{display:none}.leg{height:6px;margin-top:6px}.bar{margin-top:6px}.bar button,.bar select{min-height:38px}#stl{flex-basis:100%;margin-left:0!important}}
+</style>
+<main class="band"><div class="wrap">
+ <div class="hd"><div><h1 data-t="title"></h1><p class="mut" data-t="sub"></p></div>
+  <div class="pre"><button id="bcp" data-t="copy"></button><button id="breset" data-t="reset"></button></div></div>
+ <div class="main">
+  <section class="lft">
+   <div class="fig" id="figw"><canvas id="wc" aria-label="Wheel"></canvas></div>
+   <div class="bar"><button class="pri" id="bp" style="min-width:90px"></button><button id="br" data-t="restart"></button>
+    <select id="view" aria-label="View"></select><select id="sp" aria-label="Speed"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
+    <span class="mut" id="stl" style="margin-left:auto;font-size:14px"></span></div>
+   <div class="leg" id="leg"></div><div class="legl" id="legl"></div>
+   <div class="kpi" id="kpi"></div>
+   <div class="zt" id="ztw"></div>
+  </section>
+  <aside id="ctl" class="card" aria-label="Settings"></aside>
+ </div>
+</div></main>
+
+<style>
+.two{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:clamp(22px,2.4vw,30px);margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 6px;border-bottom:1px solid var(--ln);text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-weight:500;font-size:13px}th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.stk{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--pan2);min-width:90px}
+.dg{list-style:none;margin:0;padding:0}.dg li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--ln)}
+.dg i{width:12px;height:12px;border-radius:50%;margin-top:6px}.dg b{display:block}.dg span{color:var(--mut);font-size:15px}
+.g{color:var(--ok)}.b{color:var(--bd)}.w{color:var(--wr)}
+</style>
+<section class="band" style="background:#0e1840"><div class="wrap two">
+ <div><h2 data-t="zones_h"></h2><div class="scroll" id="zt2"></div><p class="mut" style="font-size:14px" data-t="zones_note"></p></div>
+ <div><h2 data-t="diag_h"></h2><ul class="dg" id="dg"></ul></div>
+</div></section>
+<section class="band"><div class="wrap">
+ <h2 data-t="opt_h"></h2><p class="mut" style="margin:-4px 0 12px;max-width:75ch" data-t="opt_p"></p>
+ <div class="bar" style="margin-top:0"><button class="pri" id="bo" data-t="opt_run"></button></div>
+ <div id="ot" style="margin-top:12px"></div>
+</div></section>
+<section class="band" style="background:#0e1840"><div class="wrap two">
+ <div><h2 data-t="model_h"></h2><p class="mut" data-t="model_p"></p></div>
+ <div><h2 data-t="saved_h"></h2><div class="bar" style="margin-top:0"><input id="pn" maxlength="50" style="min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--ln);background:var(--pan2);padding:0 10px;flex:1" aria-label="Name"><button class="pri" id="ps" data-t="save"></button></div><div id="pl" style="margin-top:10px"></div></div>
+</div></section>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{min-height:40px;padding:0 10px;font-weight:700;display:flex;gap:6px;align-items:center}
+.tabs button i{width:12px;height:12px;border-radius:50%}
+.tabs button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.tabs button.off{opacity:.45}
+fieldset{border:1px solid var(--ln);border-radius:12px;margin:0 0 12px;padding:10px 12px 4px}
+legend{font:800 16px "Red Hat Display",sans-serif;padding:0 6px}
+.c{margin-bottom:8px}.c label{display:flex;justify-content:space-between;gap:8px;font-size:14px;align-items:center}
+.nv{display:flex;align-items:center;gap:4px;color:var(--acc);font-weight:700;white-space:nowrap}
+.nv input{width:5em;min-height:34px;font-size:16px;font-weight:700;text-align:right;color:var(--acc);background:transparent;border:1px solid transparent;border-radius:8px;padding:0 6px}
+.nv input:hover,.nv input:focus{border-color:var(--ln);background:var(--pan2)}.nv input::-webkit-inner-spin-button{display:none}
+input[type=range]{width:100%;height:30px;accent-color:var(--acc);margin:0}
+.sel{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:14px}
+.sel select{min-height:42px;font-size:16px;border-radius:10px;background:var(--pan2);border:1px solid var(--ln);padding:0 8px;max-width:62%}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px;min-height:32px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.dis{opacity:.4;pointer-events:none}
+.sv{position:relative;height:230px;background:#0a1230;border-radius:10px;margin-bottom:10px}.sv svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mut);paint-order:stroke;stroke:#0a1230;stroke-width:4px}
+</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let LANG='id';try{LANG=localStorage.getItem('pclang')==='en'?'en':'id'}catch(e){}
+const S={
+nav_home:['Beranda','Home'],nav_panel:['Simulasi panel','Panel simulation'],nav_wheel:['Simulasi wheel','Wheel simulation'],nav_opt:['Optimasi','Optimization'],nav_cal:['Kalibrasi','Calibration'],nav_guide:['Panduan','Guide'],
+title:['Simulasi gun wheel','Wheel gun simulation'],
+sub:['Atur posisi, sudut, gerakan dan debit tiap gun serta arah putar wheel di setiap stasiun. Animasi menunjukkan wheel melewati Gun 1 sampai Gun 6 dan ketebalan film (DFT) yang terbentuk di tiap zona.','Set each gun\'s position, angle, motion and flow, and the wheel rotation at each station. The animation shows the wheel passing Gun 1 to Gun 6 and the dry film thickness (DFT) built on each zone.'],
+copy:['Salin ringkasan','Copy summary'],copied:['Tersalin','Copied'],reset:['Reset ke mapping P3','Reset to P3 mapping'],restart:['Ulang','Restart'],play:['Putar','Play'],pause:['Jeda','Pause'],
+v_total:['Tampilan: total DFT','View: total DFT'],v_gun:['Cakupan Gun','Coverage of Gun'],
+station:['Stasiun','Station'],done:['Selesai, semua gun','Done, all guns'],
+k_ins:['luas dalam spek','area in spec'],k_min:['zona terendah','lowest zone'],k_cov:['CoV keseragaman','CoV uniformity'],k_pw:['powder per wheel','powder per wheel'],
+z_hub:['Hub','Hub'],z_spoke:['Spoke (muka)','Spoke (face)'],z_wkn:['Window kanan','Window right'],z_wkr:['Window kiri','Window left'],z_hh:['Handhole','Handhole'],z_fl:['Flensa','Flange'],
+zones_h:['DFT per zona','DFT by zone'],zone:['Zona','Zone'],avg:['Rata-rata','Average'],mn:['Min','Min'],mx:['Maks','Max'],spec:['Dalam spek','In spec'],contrib:['Kontribusi gun','Gun contribution'],
+zones_note:['Window kanan = dinding samping spoke yang menghadap arah putar CW; window kiri = yang menghadap CCW. Handhole = dinding ujung luar window (menghadap ke pusat). Flensa = muka rim di luar window.','Window right = spoke side wall facing the CW direction; window left = facing CCW. Handhole = outer end wall of the window (facing the centre). Flange = rim face outside the windows.'],
+diag_h:['Diagnosis','Diagnosis'],
+g_gun:['Gun','Gun'],g_act:['Aktif','Active'],g_type:['Tipe','Type'],t_move:['MOVE (bergerak)','MOVE (moving)'],t_fix:['FIX (diam)','FIX (fixed)'],
+g_r1:['Radius target awal','Target radius start'],g_r2:['Radius target akhir','Target radius end'],g_r:['Radius target','Target radius'],g_v:['Kecepatan gerak gun','Gun travel speed'],
+g_dir:['Arah semprot tangensial','Tangential spray direction'],d_ccw:['Ke arah CCW (kena window kanan)','Toward CCW (hits window right)'],d_0:['Tegak','Upright'],d_cw:['Ke arah CW (kena window kiri)','Toward CW (hits window left)'],
+g_ta:['Sudut miring tangensial','Tangential tilt'],g_rad:['Miring radial (+ keluar)','Radial tilt (+ outward)'],g_dist:['Jarak gun ke permukaan','Gun-to-surface distance'],g_spr:['Sudut sebaran semprot','Spray spread angle'],g_q:['Debit powder','Powder flow'],
+g_rot:['Putaran wheel di stasiun ini','Wheel rotation at this station'],g_rpm:['Kecepatan putar','Rotation speed'],g_tgt:['Target zona','Target zones'],
+side_h:['Tampak samping Gun','Side view Gun'],
+w_h:['Geometri wheel','Wheel geometry'],w_d:['Diameter wheel','Wheel diameter'],w_n:['Jumlah spoke','Number of spokes'],w_ws:['Lebar spoke','Spoke width'],w_dish:['Kedalaman dish (hub ke rim)','Dish depth (hub to rim)'],w_tw:['Tebal spoke (tinggi dinding window)','Spoke thickness (window wall height)'],w_rh:['Radius hub','Hub radius'],w_rw:['Radius ujung window (handhole)','Window outer radius (handhole)'],w_hh:['Tinggi dinding handhole','Handhole wall height'],
+p_h:['Proses & spesifikasi','Process & specification'],p_dw:['Waktu wheel di bawah tiap gun','Wheel time under each gun'],p_te:['Transfer efficiency','Transfer efficiency'],p_wr:['Efek wrap elektrostatik','Electrostatic wrap effect'],p_rho:['Berat jenis powder','Powder density'],p_tgt:['Target DFT','Target DFT'],p_tmin:['Batas bawah DFT','DFT lower limit'],p_tmax:['Batas atas DFT','DFT upper limit'],
+opt_h:['Optimasi debit per gun','Flow optimization per gun'],opt_p:['Mencari debit tiap gun aktif (0–500 g/min) agar semua zona sedekat mungkin dengan target DFT. Posisi dan sudut gun tidak diubah; bila sebuah zona tetap di luar spek, arah gun yang perlu diubah.','Finds the flow of each active gun (0–500 g/min) that brings every zone as close as possible to the target DFT. Gun positions and angles are not changed; if a zone stays out of spec, a gun\'s aim needs to change.'],
+opt_run:['Hitung debit optimal','Calculate optimal flows'],apply:['Terapkan','Apply'],now:['Saat ini','Current'],sugg:['Saran','Suggested'],res:['Hasil zona dengan debit saran','Zone results with suggested flows'],
+model_h:['Tentang model','About the model'],
+model_p:['Wheel dianggap berputar beberapa kali selama di bawah tiap gun, jadi hasilnya rata-rata satu putaran penuh. Semprotan dimodelkan sebagai kerucut Gaussian; jumlah yang menempel bergantung pada sudut datang terhadap permukaan, kecepatan permukaan karena putaran (arah CW/CCW berpengaruh ke dinding window), efek wrap elektrostatik, dan faktor Faraday 0,85 untuk dinding window serta 0,7 untuk handhole. Bayangan antar spoke tidak dihitung. Kalibrasi dengan pengukuran DFT nyata sebelum dipakai produksi.','The wheel is assumed to rotate several times under each gun, so results are averaged over a full turn. The spray is a Gaussian cone; deposition depends on the impact angle on the surface, surface speed from rotation (CW/CCW affects the window walls), electrostatic wrap, and a Faraday factor of 0.85 for window walls and 0.7 for the handhole. Shadowing between spokes is not modelled. Calibrate against real DFT measurements before production use.'],
+saved_h:['Setelan tersimpan','Saved settings'],save:['Simpan','Save'],load:['Muat','Load'],del:['Hapus','Delete'],noset:['Belum ada setelan tersimpan di perangkat ini.','No settings saved on this device yet.'],
+rot_cw:['CW (searah jarum jam)','CW (clockwise)'],rot_ccw:['CCW (berlawanan jarum jam)','CCW (counter-clockwise)'],
+dg_low:['terlalu tipis','too thin'],dg_high:['terlalu tebal','too thick'],dg_ok:['Semua zona dalam spek','All zones in spec'],dg_okx:['Rata-rata tiap zona berada di antara batas bawah dan atas.','Every zone average is between the lower and upper limits.'],
+dg_raise:['Naikkan debit','Raise the flow of'],dg_most:['paling efektif untuk zona ini','most effective for this zone'],dg_lower:['Turunkan debit','Lower the flow of'],dg_biggest:['penyumbang terbesar','largest contributor'],
+dg_none:['Tidak ada gun yang mengarah ke zona ini','No gun is aimed at this zone'],dg_nonex:['Hanya terkena wrap. Arahkan salah satu gun ke zona ini (ubah radius target atau sudut).','Only wrap reaches it. Aim one gun at this zone (change target radius or angle).'],
+dg_cyc:['gerak gun terlalu lambat','gun motion too slow'],dg_cycx:['Selama di bawah gun hanya #1 siklus gerak; kurang dari 2 siklus bisa membuat lapisan tidak rata. Naikkan kecepatan gerak atau perpendek jarak gerak.','Only #1 motion cycles while the wheel is under the gun; fewer than 2 can leave uneven coating. Raise the travel speed or shorten the stroke.'],
+dg_rev:['putaran wheel terlalu sedikit','too few wheel rotations'],dg_revx:['Hanya #1 putaran selama di bawah gun; minimal 3 putaran agar merata keliling.','Only #1 rotations under the gun; at least 3 are needed for even coverage around the wheel.'],
+dg_close:['gun terlalu dekat','gun too close'],dg_closex:['Jarak di bawah 15 cm berisiko back-ionization dan orange peel.','Distances below 15 cm risk back-ionization and orange peel.'],
+off:['nonaktif','inactive'],notscale:['jarak digambar dipersingkat','distance drawn shorter'],cw:['CW','CW'],ccw:['CCW','CCW'],s:['s','s'],cm:['cm','cm'],inch:['inci','inch']
+};
+const t=k=>S[k]?S[k][LANG==='en'?1:0]:k;
+const n1=(v,d=1)=>{const s=(+v).toFixed(d);return LANG==='en'?s:s.replace('.',',')};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+document.documentElement.lang=LANG;document.title=t('title');
+for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+$('lang').textContent=LANG==='en'?'ID':'EN';$('lang').addEventListener('click',()=>{try{localStorage.setItem('pclang',LANG==='en'?'id':'en')}catch(e){}location.reload()});
+
+/* ---------- state ---------- */
+const GC=['#f7e463','#4fc1c6','#ff7a59','#9be08f','#f6a93b','#b38cff'];
+const ZK=['hub','spoke','wkn','wkr','hh','fl'],ZN={hub:'z_hub',spoke:'z_spoke',wkn:'z_wkn',wkr:'z_wkr',hh:'z_hh',fl:'z_fl'};
+const WDEF={d:18,n:10,ws:2.2,dish:5,tw:3,rh:5,rw:18,hh:4,dw:8,te:60,wr:15,rho:1.2,tgt:70,tmin:55,tmax:95};
+const GDEF=[
+ {on:1,mv:1,r1:12,r2:19,v:12,dir:1,ta:50,rad:10,dist:25,spr:30,q:90,rot:-1,rpm:60,tz:'Handhole – window kanan – flensa'},
+ {on:1,mv:1,r1:3,r2:14,v:12,dir:0,ta:0,rad:-10,dist:25,spr:30,q:20,rot:-1,rpm:60,tz:'Spoke – hub'},
+ {on:1,mv:1,r1:17,r2:22,v:10,dir:0,ta:0,rad:40,dist:25,spr:30,q:45,rot:-1,rpm:60,tz:'Flensa – handhole (18–24")'},
+ {on:1,mv:1,r1:5,r2:17,v:12,dir:-1,ta:50,rad:0,dist:25,spr:30,q:80,rot:1,rpm:60,tz:'Window kiri – spoke – hub'},
+ {on:1,mv:1,r1:12,r2:19,v:12,dir:-1,ta:50,rad:10,dist:25,spr:30,q:30,rot:1,rpm:60,tz:'Handhole – window kiri – flensa'},
+ {on:1,mv:0,r1:11,r2:11,v:10,dir:0,ta:0,rad:0,dist:35,spr:40,q:15,rot:1,rpm:60,tz:'Hub – spoke – flensa (coverage)'}];
+let W={...WDEF},G=GDEF.map(g=>({...g})),SEL=0;
+try{const s=JSON.parse(localStorage.getItem('pcwheel1')||'null');if(s&&s.W&&Array.isArray(s.G)&&s.G.length===6){Object.assign(W,s.W);G=s.G.map((g,i)=>({...GDEF[i],...g}))}}catch(e){}
+const save=()=>{try{localStorage.setItem('pcwheel1',JSON.stringify({W,G}))}catch(e){}};
+const Rr=()=>W.d*2.54/2;
+
+/* ---------- model ---------- */
+function zs(r){if(r<=W.rh)return 0;if(r>=W.rw)return W.dish;return W.dish*(r-W.rh)/(W.rw-W.rh)}
+function elements(){const R=Rr(),E=[],bore=Math.min(W.rh*.5,R*.07),rwc=Math.min(W.rw,R-1),N=W.n;
+ const add=(z,r,zz,nt,a)=>E.push({z,r,zz,nt,a});
+ const NH=6;for(let i=0;i<NH;i++){const r0=bore+(W.rh-bore)*i/NH,r1=bore+(W.rh-bore)*(i+1)/NH,r=(r0+r1)/2;add('hub',r,0,0,Math.PI*(r1*r1-r0*r0))}
+ const NS=12;for(let i=0;i<NS;i++){const r0=W.rh+(rwc-W.rh)*i/NS,r1=W.rh+(rwc-W.rh)*(i+1)/NS,r=(r0+r1)/2,z=zs(r),dr=r1-r0,sl=Math.hypot(dr,W.dish*dr/(rwc-W.rh||1));
+  add('spoke',r,z,0,N*W.ws*sl);for(const f of[.2,.5,.8]){add('wkr',r,z-W.tw*f,1,N*dr*W.tw/3);add('wkn',r,z-W.tw*f,2,N*dr*W.tw/3)}}
+ const ga=Math.max(0,2*Math.PI*rwc-N*W.ws);for(const f of[.15,.4,.65,.9])add('hh',rwc,W.dish-W.hh*f,3,ga*W.hh/4);
+ const NF=5;for(let i=0;i<NF;i++){const r0=rwc+(R-rwc)*i/NF,r1=rwc+(R-rwc)*(i+1)/NF,r=(r0+r1)/2;add('fl',r,W.dish,0,Math.PI*(r1*r1-r0*r0))}
+ return E}
+function gunGeo(g,rt){const a=g.dir*Math.tan(Math.min(70,g.ta)*Math.PI/180),b=Math.tan(Math.max(-60,Math.min(60,g.rad))*Math.PI/180);
+ let d=[b,a,-1];const L=Math.hypot(...d);d=d.map(x=>x/L);const A=[rt,0,zs(rt)];return{A,d,Gp:[A[0]-g.dist*d[0],A[1]-g.dist*d[1],A[2]-g.dist*d[2]]}}
+const NT=72,NK=12,VP=500;
+function contrib(E){const M=E.map(()=>new Float64Array(6)),F=[1,.85,.85,.7];
+ G.forEach((g,gi)=>{const ks=Math.tan(g.spr*Math.PI/360)/1.2,om=g.rot*g.rpm*2*Math.PI/60,K=g.mv?NK:1,base=(1/60)*(W.te/100)*W.dw*1e4/W.rho,wr=W.wr/100;
+  for(let k=0;k<K;k++){const rt=g.mv?g.r1+(g.r2-g.r1)*(k+.5)/K:g.r1,{d,Gp}=gunGeo(g,rt);
+   for(let ei=0;ei<E.length;ei++){const e=E[ei];let acc=0;
+    for(let j=0;j<NT;j++){const th=j/NT*2*Math.PI,c=Math.cos(th),s=Math.sin(th),p=[e.r*c,e.r*s,e.zz],v=[p[0]-Gp[0],p[1]-Gp[1],p[2]-Gp[2]],a=v[0]*d[0]+v[1]*d[1]+v[2]*d[2];if(a<=1)continue;
+     const L2=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],rho2=Math.max(0,L2-a*a),sg=a*ks,I=Math.exp(-rho2/(2*sg*sg))/(2*Math.PI*sg*sg);if(I<1e-7)continue;
+     const L=Math.sqrt(L2),u=[-om*p[1],om*p[0],0],vr=[VP*v[0]/L-u[0],VP*v[1]/L-u[1],VP*v[2]/L-u[2]];
+     const n=e.nt===0?[0,0,1]:e.nt===1?[-s,c,0]:e.nt===2?[s,-c,0]:[-c,-s,0];const inc=Math.max(0,-(vr[0]*n[0]+vr[1]*n[1]+vr[2]*n[2]))/VP;acc+=I*(inc+wr)}
+    M[ei][gi]+=acc/NT/K*base*F[e.nt]}}});
+ return M}
+let E=[],M=[],D=[],ST=null;
+function dft(Q){return M.map(m=>{let s=0;for(let g=0;g<6;g++)if(G[g].on)s+=m[g]*Q[g];return s})}
+function zstats(Dv){const o={};for(const z of ZK){let a=0,s=0,mn=1e9,mx=0,ins=0;E.forEach((e,i)=>{if(e.z!==z)return;const v=Dv[i];a+=e.a;s+=v*e.a;if(v<mn)mn=v;if(v>mx)mx=v;if(v>=W.tmin&&v<=W.tmax)ins+=e.a});o[z]={m:a?s/a:0,mn,mx,ins:a?ins/a*100:0,a}}
+ let A=0,S=0,S2=0,I=0;E.forEach((e,i)=>{const v=Dv[i];A+=e.a;S+=v*e.a;S2+=v*v*e.a;if(v>=W.tmin&&v<=W.tmax)I+=e.a});const m=S/A;o.all={m,cov:Math.sqrt(Math.max(0,S2/A-m*m))/m*100,ins:I/A*100};return o}
+function gc(zone,g,q){let a=0,s=0;E.forEach((e,i)=>{if(e.z!==zone)return;a+=e.a;s+=M[i][g]*q*e.a});return a?s/a:0}
+function recompute(){E=elements();M=contrib(E);D=dft(G.map(g=>g.q));ST=zstats(D);report();drawSide()}
+
+/* ---------- colours ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function stops(){const a=W.tmin/W.tgt,b=Math.min(1.5,W.tmax/W.tgt);return[[0,'#56607e'],[a*.5,'#3b4fd8'],[a,'#4fc1c6'],[1,'#9be08f'],[b,'#f7e463'],[1.6,'#e8452c']]}
+function col(v){const st=stops(),x=Math.max(0,Math.min(1.6,v/W.tgt));let k=0;while(k<st.length-2&&x>st[k+1][0])k++;const[p0,c0]=st[k],[p1,c1]=st[k+1],f=Math.max(0,Math.min(1,(x-p0)/(p1-p0||1))),A=hex(c0),B=hex(c1);return`rgb(${A.map((c,i)=>Math.round(c+(B[i]-c)*f)).join(',')})`}
+function colG(v,mx,g){const f=Math.max(0,Math.min(1,v/(mx||1))),A=[40,48,86],B=hex(GC[g]);return`rgb(${A.map((c,i)=>Math.round(c+(B[i]-c)*f)).join(',')})`}
+function legend(){const vw=$('view').value;if(vw==='t'){const st=stops();$('leg').style.background='linear-gradient(90deg,'+st.map(s=>s[1]+' '+(s[0]/1.6*100).toFixed(1)+'%').join(',')+')';
+ $('legl').innerHTML=[[W.tmin,W.tmin/W.tgt],[W.tgt,1],[W.tmax,W.tmax/W.tgt]].map(([v,x])=>`<span style="left:${Math.min(96,x/1.6*100)}%">${v}</span>`).join('')+'<span style="left:4%">0 µm</span>'}
+ else{const g=+vw;$('leg').style.background=`linear-gradient(90deg,rgb(40,48,86),${GC[g]})`;$('legl').innerHTML=`<span style="left:6%">0</span><span style="left:86%">${esc(t('g_gun'))} ${g+1} max</span>`}}
+
+/* ---------- controls ---------- */
+const GF=[['r1','g_r1','cm',0,40,.5],['r2','g_r2','cm',0,40,.5],['v','g_v','cm/s',1,60,1],['ta','g_ta','°',0,60,1],['rad','g_rad','°',-45,45,1],['dist','g_dist','cm',8,50,1],['spr','g_spr','°',10,70,1],['q','g_q','g/min',0,500,5],['rpm','g_rpm','rpm',0,200,1]];
+const WF=[['w_h'],['d','w_d','inch',13,24,1],['n','w_n','',3,20,1],['ws','w_ws','cm',.5,8,.1],['dish','w_dish','cm',0,12,.5],['tw','w_tw','cm',.5,8,.1],['rh','w_rh','cm',2,12,.5],['rw','w_rw','cm',5,30,.5],['hh','w_hh','cm',.5,10,.5],
+ ['p_h'],['dw','p_dw','s',1,40,.5],['te','p_te','%',10,95,1],['wr','p_wr','%',0,60,1],['rho','p_rho','g/cm³',.9,2.2,.05],['tgt','p_tgt','µm',20,200,1],['tmin','p_tmin','µm',10,190,1],['tmax','p_tmax','µm',30,250,1]];
+const ctl=(p,k,l,u,mn,mx,st,v)=>`<div class="c" id="w_${p}${k}"><label for="n_${p}${k}"><span>${esc(t(l))}</span><span class="nv"><input class="num" type="number" step="any" inputmode="decimal" id="n_${p}${k}" data-k="${k}" data-p="${p}" value="${+(+v).toFixed(2)}" aria-label="${esc(t(l))}">${u?`<span>${esc(u==='inch'?t('inch'):u)}</span>`:''}</span></label><input type="range" id="i_${p}${k}" data-k="${k}" data-p="${p}" min="${mn}" max="${mx}" step="${st}" value="${v}"></div>`;
+function buildCtl(){const g=G[SEL],R=Rr();
+ let h=`<div class="tabs" id="tabs">${G.map((x,i)=>`<button data-tab="${i}" class="${i===SEL?'on':''} ${x.on?'':'off'}"><i style="background:${GC[i]}"></i>${esc(t('g_gun'))} ${i+1}</button>`).join('')}</div>
+ <fieldset><legend>${esc(t('g_gun'))} ${SEL+1} · ${g.mv?'MOVE':'FIX'}</legend>
+ <p class="mut" style="margin:0 0 8px;font-size:14px">${esc(t('g_tgt'))}: <span id="tzv">${esc(LANG==='en'?g.tz.replace(/kanan/g,'right').replace(/kiri/g,'left').replace(/[Ff]lensa/g,m=>m[0]==='F'?'Flange':'flange'):g.tz)}</span></p>
+ <div class="sv"><svg id="sv"></svg></div>
+ <label class="chk"><input type="checkbox" id="g_on" ${g.on?'checked':''}> ${esc(t('g_act'))}</label>
+ <div class="sel"><label for="g_mv">${esc(t('g_type'))}</label><select id="g_mv"><option value="1" ${g.mv?'selected':''}>${esc(t('t_move'))}</option><option value="0" ${g.mv?'':'selected'}>${esc(t('t_fix'))}</option></select></div>
+ <div class="sel"><label for="g_rot">${esc(t('g_rot'))}</label><select id="g_rot"><option value="-1" ${g.rot<0?'selected':''}>${esc(t('rot_cw'))}</option><option value="1" ${g.rot>0?'selected':''}>${esc(t('rot_ccw'))}</option></select></div>
+ <div class="sel"><label for="g_dir">${esc(t('g_dir'))}</label><select id="g_dir"><option value="1" ${g.dir>0?'selected':''}>${esc(t('d_ccw'))}</option><option value="0" ${g.dir===0?'selected':''}>${esc(t('d_0'))}</option><option value="-1" ${g.dir<0?'selected':''}>${esc(t('d_cw'))}</option></select></div>`;
+ for(const[k,l,u,mn,mx,st]of GF){const lab=k==='r1'&&!g.mv?'g_r':l;h+=ctl('g',k,lab,u,mn,(k==='r1'||k==='r2')?Math.ceil(R):mx,st,g[k])}
+ h+='</fieldset>';let open=false;
+ for(const c of WF){if(c.length===1){h+=(open?'</fieldset>':'')+`<fieldset><legend>${esc(t(c[0]))}</legend>`;open=true;continue}h+=ctl('w',c[0],c[1],c[2],c[3],c[4],c[5],W[c[0]])}
+ $('ctl').innerHTML=h+'</fieldset>';
+ $('w_gr2').classList.toggle('dis',!g.mv);$('w_gv').classList.toggle('dis',!g.mv);$('w_gta').classList.toggle('dis',g.dir===0)}
+function setVal(p,k,v){const o=p==='g'?G[SEL]:W;o[k]=v;
+ if(p==='w'){const R=Rr();if(k==='tmin'&&W.tmin>=W.tgt)W.tgt=W.tmin+5;if(k==='tmax'&&W.tmax<=W.tgt)W.tgt=W.tmax-5;if(k==='tgt'){W.tmin=Math.min(W.tmin,W.tgt-5);W.tmax=Math.max(W.tmax,W.tgt+5)}
+  W.rw=Math.min(W.rw,R-1);W.rh=Math.min(W.rh,W.rw-2)}
+ if(p==='g'&&!G[SEL].mv)G[SEL].r2=G[SEL].r1}
+function syncNums(){for(const el of document.querySelectorAll('#ctl .num')){if(document.activeElement===el)continue;const o=el.dataset.p==='g'?G[SEL]:W;el.value=+(+o[el.dataset.k]).toFixed(2)}
+ for(const el of document.querySelectorAll('#ctl input[type=range]')){const o=el.dataset.p==='g'?G[SEL]:W;el.value=o[el.dataset.k]}}
+let tm=0;function changed(full){save();clearTimeout(tm);tm=setTimeout(()=>{recompute();if(full)restart()},full?0:120);syncNums();legend()}
+$('ctl').addEventListener('input',e=>{const el=e.target;if(el.type!=='range')return;setVal(el.dataset.p,el.dataset.k,+el.value);changed()});
+$('ctl').addEventListener('change',e=>{const el=e.target;
+ if(el.classList.contains('num')){let v=parseFloat(String(el.value).replace(',','.'));const r=$('i_'+el.dataset.p+el.dataset.k);if(!Number.isFinite(v)){syncNums();return}v=Math.min(+r.max,Math.max(+r.min,v));setVal(el.dataset.p,el.dataset.k,v);el.blur();changed();if(el.dataset.k==='d'){buildCtl()}return}
+ const g=G[SEL];if(el.id==='g_on'){g.on=el.checked?1:0;buildCtl();changed(1)}else if(el.id==='g_mv'){g.mv=+el.value;if(!g.mv)g.r2=g.r1;buildCtl();changed(1)}else if(el.id==='g_rot'){g.rot=+el.value;changed(1)}else if(el.id==='g_dir'){g.dir=+el.value;buildCtl();changed(1)}});
+$('ctl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('num'))e.target.blur()});
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;SEL=+b.dataset.tab;buildCtl();drawSide()});
+
+/* ---------- side view ---------- */
+function drawSide(){const sv=$('sv');if(!sv)return;const g=G[SEL],R=Rr(),Wd=sv.clientWidth||320,H=sv.clientHeight||190;
+ const Lv=Math.min(g.dist,12),zt=W.dish+Lv+5,zb=-W.tw-3,k=Math.min((Wd-30)/(R+8),(H-36)/(zt-zb)),ox=14,X=r=>ox+r*k,Y=z=>H-14-(z-zb)*k;
+ const rwc=Math.min(W.rw,R-1),bore=Math.min(W.rh*.5,R*.07);
+ let s=`<rect x="${X(bore)}" y="${Y(0)}" width="${(W.rh-bore)*k}" height="${W.tw*k}" fill="#56607e"/>`;
+ s+=`<polygon points="${X(W.rh)},${Y(0)} ${X(rwc)},${Y(W.dish)} ${X(rwc)},${Y(W.dish-W.tw)} ${X(W.rh)},${Y(-W.tw)}" fill="#6d779a"/>`;
+ s+=`<rect x="${X(rwc)}" y="${Y(W.dish)}" width="${(R-rwc)*k}" height="${W.hh*k}" fill="#56607e"/><line x1="${X(rwc)}" y1="${Y(W.dish)}" x2="${X(rwc)}" y2="${Y(W.dish-W.hh)}" stroke="#e9edff" stroke-width="2"/>`;
+ s+=`<line x1="${X(0)}" y1="${Y(zb+1)}" x2="${X(0)}" y2="${Y(zt)}" stroke="#2a3a7a" stroke-dasharray="4 4"/>`;
+ const rts=g.mv?[g.r1,g.r2]:[g.r1];
+ for(const rt of rts){const{A,d}=gunGeo(g,rt),Gp=[A[0]-Lv*d[0],A[1]-Lv*d[1],A[2]-Lv*d[2]],hs=Math.tan(g.spr*Math.PI/360),gx=X(Gp[0]),gy=Y(Gp[2]),pr=[d[0],d[2]],pl=Math.hypot(...pr)||1,ux=pr[0]/pl,uz=pr[1]/pl,L=Lv*1.15;
+  const ex1=Gp[0]+L*(ux-uz*hs),ez1=Gp[2]+L*(uz+ux*hs),ex2=Gp[0]+L*(ux+uz*hs),ez2=Gp[2]+L*(uz-ux*hs);
+  s+=`<polygon points="${gx},${gy} ${X(ex1)},${Y(ez1)} ${X(ex2)},${Y(ez2)}" fill="${GC[SEL]}" opacity=".22"/><line x1="${gx}" y1="${gy}" x2="${X(A[0])}" y2="${Y(A[2])}" stroke="${GC[SEL]}" stroke-width="2"/><circle cx="${gx}" cy="${gy}" r="6" fill="${GC[SEL]}" stroke="#0a1230" stroke-width="2"/>`}
+ if(g.mv)s+=`<line x1="${X(g.r1)}" y1="${H-6}" x2="${X(g.r2)}" y2="${H-6}" stroke="${GC[SEL]}" stroke-width="3"/><text x="14" y="16">MOVE ${n1(g.r1,1)}–${n1(g.r2,1)} cm</text>`;
+ const tdesc=g.dir===0?t('d_0'):`${g.ta}° ${g.dir>0?'→ CCW':'→ CW'}`;
+ s+=`<text x="${Wd-8}" y="16" text-anchor="end">${esc(t('g_gun'))} ${SEL+1} · ${esc(tdesc)} · ${g.rot<0?'CW':'CCW'} ${g.rpm} rpm</text><text x="${Wd-8}" y="34" text-anchor="end">${esc(t('g_dist'))} ${g.dist} cm${g.dist>Lv?' ('+esc(t('notscale'))+')':''}</text>`;
+ s+=`<text x="${X(W.rh/2)}" y="${Y(-W.tw)+14}" text-anchor="middle">hub</text><text x="${X((rwc+R)/2)}" y="${Y(W.dish-W.hh)+14}" text-anchor="middle">${esc(t('z_fl'))}</text>`;
+ sv.innerHTML=s}
+
+/* ---------- report ---------- */
+function report(){const z=ST,R=Rr();let low=null;for(const k of ZK)if(!low||z[k].m<z[low].m)low=k;
+ const pw=G.reduce((s,g)=>s+(g.on?g.q*W.dw/60:0),0);
+ $('kpi').innerHTML=[['big',n1(z.all.ins,0)+'%','k_ins'],['',n1(z[low].m,0)+' µm','k_min',t(ZN[low])],['',n1(z.all.cov)+'%','k_cov'],['',n1(pw,0)+' g','k_pw']].map(([c,b,k,x])=>`<div class="${c}"><b>${esc(b)}</b><span>${esc(t(k))}${x?' · '+esc(x):''}</span></div>`).join('');
+ const zrow=k=>{const v=z[k],tot=G.reduce((s,g,i)=>s+(g.on?gc(k,i,g.q):0),0)||1,cls=v.m<W.tmin?'b':v.m>W.tmax?'w':'g';
+  return`<tr><td>${esc(t(ZN[k]))}</td><td class="${cls}">${n1(v.m,0)}</td><td>${n1(v.mn,0)}</td><td>${n1(v.mx,0)}</td><td>${n1(v.ins,0)}%</td><td><div class="stk">${G.map((g,i)=>g.on?`<i style="width:${(gc(k,i,g.q)/tot*100).toFixed(1)}%;background:${GC[i]}" title="Gun ${i+1}"></i>`:'').join('')}</div></td></tr>`};
+ const tbl=`<table><thead><tr><th>${esc(t('zone'))}</th><th>${esc(t('avg'))} µm</th><th>${esc(t('mn'))}</th><th>${esc(t('mx'))}</th><th>${esc(t('spec'))}</th><th>${esc(t('contrib'))}</th></tr></thead><tbody>${ZK.map(zrow).join('')}</tbody></table>`;
+ $('zt2').innerHTML=tbl;$('ztw').innerHTML=`<div class="scroll" style="margin-top:12px">${tbl}</div>`;
+ for(const el of document.querySelectorAll('.stk i')){el.style.display='block';el.style.height='100%'}
+ const Dg=[],add=(lv,a,b)=>Dg.push([lv,a,b]);
+ for(const k of ZK){const v=z[k],best=G.map((g,i)=>({i,e:g.on?gc(k,i,1):0})).sort((a,b)=>b.e-a.e)[0],biggest=G.map((g,i)=>({i,e:g.on?gc(k,i,g.q):0})).sort((a,b)=>b.e-a.e)[0];
+  const wrapOnly=G.every((g,i)=>!g.on||gc(k,i,1)<0.12*Math.max(...ZK.map(q=>gc(q,i,1))));
+  if(v.m<W.tmin){if(wrapOnly)add(3,`${t(ZN[k])}: ${t('dg_none')}`,t('dg_nonex'));else add(v.m<W.tmin*.7?3:2,`${t(ZN[k])} ${t('dg_low')} (${n1(v.m,0)} µm)`,`${t('dg_raise')} Gun ${best.i+1} (${t('dg_most')}).`)}
+  else if(v.m>W.tmax)add(2,`${t(ZN[k])} ${t('dg_high')} (${n1(v.m,0)} µm)`,`${t('dg_lower')} Gun ${biggest.i+1} (${t('dg_biggest')}).`)}
+ G.forEach((g,i)=>{if(!g.on)return;if(g.mv&&Math.abs(g.r2-g.r1)>0.5){const cyc=W.dw*g.v/(2*Math.abs(g.r2-g.r1));if(cyc<2)add(2,`Gun ${i+1}: ${t('dg_cyc')}`,t('dg_cycx').replace('#1',n1(cyc,1)))}
+  const rev=g.rpm*W.dw/60;if(rev<3)add(2,`Gun ${i+1}: ${t('dg_rev')}`,t('dg_revx').replace('#1',n1(rev,1)));if(g.dist<15)add(2,`Gun ${i+1}: ${t('dg_close')}`,t('dg_closex'))});
+ if(!Dg.some(d=>d[0]>=2&&ZK.some(k=>d[1].startsWith(t(ZN[k])))))add(1,t('dg_ok'),t('dg_okx'));
+ const cl=['','var(--ok)','var(--wr)','var(--bd)'];Dg.sort((a,b)=>b[0]-a[0]);
+ $('dg').innerHTML=Dg.map(([l,a,b])=>`<li><i style="background:${cl[l]}"></i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('')}
+
+/* ---------- animation ---------- */
+const cv=$('wc'),cx=cv.getContext('2d');let run=true,last=0,ph=0,th=0,VT=0;
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}return[r.width,r.height,d]}
+const act=()=>G.map((g,i)=>i).filter(i=>G[i].on);
+function restart(){ph=0;VT=0}
+function shownD(){const vw=$('view').value,A=act();if(vw!=='t'){const g=+vw;return{D:M.map(m=>m[g]*G[g].q),g}}
+ const st=Math.floor(ph),f=ph-st,Q=G.map(()=>0);A.forEach((gi,i)=>{if(i<st)Q[gi]=G[gi].q;else if(i===st)Q[gi]=G[gi].q*f});return{D:dft(Q)}}
+function draw(){const[Wd,H,dp]=fit(cv);cx.setTransform(dp,0,0,dp,0,0);cx.fillStyle='#0a1230';cx.fillRect(0,0,Wd,H);if(!E.length)return;
+ const R=Rr(),k=(Math.min(Wd,H)/2-34)/R,ox=Wd/2,oy=H/2,{D:Dv,g:only}=shownD(),N=W.n,rwc=Math.min(W.rw,R-1),bore=Math.min(W.rh*.5,R*.07);
+ let gmax=0;if(only!=null)for(const v of Dv)gmax=Math.max(gmax,v);
+ const C=v=>only!=null?colG(v,gmax,only):col(v);
+ const byZ={};E.forEach((e,i)=>{(byZ[e.z]=byZ[e.z]||[]).push([e,Dv[i]])});
+ cx.save();cx.translate(ox,oy);cx.rotate(-th);
+ cx.fillStyle='#070d24';cx.beginPath();cx.arc(0,0,rwc*k,0,7);cx.fill();
+ const ring=(list,r0,r1)=>{list.forEach(([e,v],i)=>{const a=r0+(r1-r0)*i/list.length,b=r0+(r1-r0)*(i+1)/list.length;cx.strokeStyle=C(v);cx.lineWidth=(b-a)*k+0.6;cx.beginPath();cx.arc(0,0,(a+b)/2*k,0,7);cx.stroke()})};
+ ring(byZ.hub,bore,W.rh);ring(byZ.fl,rwc,R);
+ const hh=byZ.hh.reduce((s,x)=>s+x[1],0)/byZ.hh.length,wkr={},wkn={};byZ.wkr.forEach(([e,v])=>{(wkr[e.r]=wkr[e.r]||[]).push(v)});byZ.wkn.forEach(([e,v])=>{(wkn[e.r]=wkn[e.r]||[]).push(v)});
+ const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+ for(let s=0;s<N;s++){cx.save();cx.rotate(s*2*Math.PI/N);const hw=W.ws/2*k;
+  byZ.spoke.forEach(([e,v],i)=>{const n=byZ.spoke.length,a=W.rh+(rwc-W.rh)*i/n,b=W.rh+(rwc-W.rh)*(i+1)/n;cx.fillStyle=C(v);cx.fillRect(a*k,-hw,(b-a)*k+0.6,2*hw);
+   cx.fillStyle=C(avg(wkr[e.r]));cx.fillRect(a*k,hw-2,(b-a)*k+0.6,5);cx.fillStyle=C(avg(wkn[e.r]));cx.fillRect(a*k,-hw-3,(b-a)*k+0.6,5)});
+  cx.restore()}
+ cx.lineWidth=5;cx.strokeStyle=C(hh);for(let s=0;s<N;s++){const a0=s*2*Math.PI/N+(W.ws/2)/rwc,a1=(s+1)*2*Math.PI/N-(W.ws/2)/rwc;if(a1>a0){cx.beginPath();cx.arc(0,0,rwc*k-2.5,-a1,-a0);cx.stroke()}}
+ cx.fillStyle='#0a1230';cx.beginPath();cx.arc(0,0,bore*k,0,7);cx.fill();cx.strokeStyle='#c9d1f5';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,R*k,0,7);cx.stroke();
+ cx.restore();
+ const A=act(),cur=Math.floor(ph),gi=$('view').value==='t'?(cur<A.length?A[cur]:null):+$('view').value;
+ if(gi!=null){const g=G[gi],rt=g.mv?g.r1+(g.r2-g.r1)*(0.5-0.5*Math.cos(VT*g.v/Math.max(.5,Math.abs(g.r2-g.r1))*Math.PI)):g.r1,{A:Ap,d,Gp}=gunGeo(g,rt),sx=x=>ox+x*k,sy=y=>oy-y*k,s=g.dist*Math.tan(g.spr*Math.PI/360)*k;
+  const gr=cx.createRadialGradient(sx(Ap[0]),sy(Ap[1]),0,sx(Ap[0]),sy(Ap[1]),s);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(sx(Ap[0]),sy(Ap[1]),s,0,7);cx.fill();
+  cx.strokeStyle=GC[gi];cx.lineWidth=3;cx.beginPath();cx.moveTo(sx(Gp[0]),sy(Gp[1]));cx.lineTo(sx(Ap[0]),sy(Ap[1]));cx.stroke();
+  cx.fillStyle=GC[gi];cx.beginPath();cx.arc(sx(Gp[0]),sy(Gp[1]),8,0,7);cx.fill();cx.strokeStyle='#0a1230';cx.lineWidth=2;cx.stroke();
+  if(g.mv){cx.strokeStyle=GC[gi];cx.globalAlpha=.6;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(sx(g.r1),sy(0)+14);cx.lineTo(sx(g.r2),sy(0)+14);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}
+  const rr=R*k+16,dir=g.rot;cx.strokeStyle='#e9edff';cx.lineWidth=2;cx.beginPath();cx.arc(ox,oy,rr,-2.4,-0.8);cx.stroke();const ea=dir<0?-0.8:-2.4,px=ox+rr*Math.cos(ea),py=oy+rr*Math.sin(ea),tg=dir<0?[-Math.sin(ea),Math.cos(ea)]:[Math.sin(ea),-Math.cos(ea)];
+  cx.fillStyle='#e9edff';cx.beginPath();cx.moveTo(px+tg[0]*10,py+tg[1]*10);cx.lineTo(px-tg[1]*6,py+tg[0]*6);cx.lineTo(px+tg[1]*6,py-tg[0]*6);cx.fill();
+  cx.font='700 14px "Red Hat Text",sans-serif';cx.fillText(`${dir<0?'CW':'CCW'} · ${g.rpm} rpm`,ox-40,oy-rr-8)}
+ cx.fillStyle='#a9b3dc';cx.font='13px "Red Hat Text",sans-serif';
+ $('stl').textContent=$('view').value!=='t'?`${t('v_gun')} ${+$('view').value+1}`:cur<A.length?`${t('station')} ${cur+1}/${A.length} · Gun ${A[cur]+1} · ${G[A[cur]].mv?'MOVE':'FIX'}`:t('done')}
+function loop(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;
+ if(run){const sp=+$('sp').value,A=act(),cur=Math.floor(ph);
+  if($('view').value==='t'){if(cur<A.length){ph+=dt*sp/3;VT+=dt*sp;const g=G[A[cur]];th+=dt*sp*(g.rot<0?-1:1)*Math.min(g.rpm,45)/60*2*Math.PI}else{ph+=dt*sp/3;if(ph>A.length+1.2)restart()}}
+  else{const g=G[+$('view').value];VT+=dt*sp;th+=dt*sp*(g.rot<0?-1:1)*Math.min(g.rpm,45)/60*2*Math.PI}}
+ draw();requestAnimationFrame(loop)}
+$('view').innerHTML=`<option value="t">${esc(t('v_total'))}</option>`+G.map((g,i)=>`<option value="${i}">${esc(t('v_gun'))} ${i+1}</option>`).join('');
+$('view').addEventListener('change',()=>{legend();restart()});
+$('bp').textContent=t('pause');$('bp').addEventListener('click',()=>{run=!run;$('bp').textContent=run?t('pause'):t('play')});
+$('br').addEventListener('click',()=>{restart();run=true;$('bp').textContent=t('pause')});
+
+/* ---------- optimization ---------- */
+$('bo').addEventListener('click',()=>{const A=act(),zA={};E.forEach(e=>{zA[e.z]=(zA[e.z]||0)+e.a});const w=E.map(e=>e.a/zA[e.z]);
+ let Q=G.map(g=>g.on?Math.max(10,g.q):0);let L=0;for(const gi of A)E.forEach((e,i)=>{L+=w[i]*M[i][gi]*M[i][gi]});const step=1/(2*L||1);
+ for(let it=0;it<6000;it++){const r=E.map((e,i)=>{let s=0;for(const gi of A)s+=M[i][gi]*Q[gi];return s-W.tgt}),gr=G.map(()=>0);E.forEach((e,i)=>{for(const gi of A)gr[gi]+=2*w[i]*r[i]*M[i][gi]});for(const gi of A)Q[gi]=Math.max(0,Math.min(500,Q[gi]-step*gr[gi]))}
+ const score=q=>{const d=dft(q),z=zstats(d);let s=0,e=0;for(const k of ZK){s+=z[k].ins;e+=Math.abs(z[k].m-W.tgt)}return s-0.05*e};
+ const cur=G.map(g=>g.on?g.q:0);let best=score(Q)>=score(cur)?Q.slice():cur.slice(),bs=score(best);
+ for(const stp of[40,20,10,5])for(let pass=0;pass<4;pass++){let imp=false;for(const gi of A)for(const dq of[stp,-stp]){const q=best.slice();q[gi]=Math.max(0,Math.min(500,q[gi]+dq));const sc=score(q);if(sc>bs+1e-6){best=q;bs=sc;imp=true}}if(!imp)break}
+ Q=best.map(q=>Math.round(q/5)*5);const Dn=dft(Q),zn=zstats(Dn);window._wq=Q;
+ $('ot').innerHTML=`<div class="two"><div class="scroll"><table><thead><tr><th>Gun</th><th>${esc(t('now'))} g/min</th><th>${esc(t('sugg'))} g/min</th></tr></thead><tbody>${G.map((g,i)=>`<tr><td><span style="color:${GC[i]}">●</span> Gun ${i+1}${g.on?'':' ('+esc(t('off'))+')'}</td><td>${g.on?g.q:'–'}</td><td>${g.on?Q[i]:'–'}</td></tr>`).join('')}</tbody></table></div>
+  <div><h3 style="font-size:18px;margin-bottom:6px">${esc(t('res'))}</h3><div class="scroll"><table><thead><tr><th>${esc(t('zone'))}</th><th>${esc(t('now'))}</th><th>${esc(t('sugg'))}</th></tr></thead><tbody>${ZK.map(k=>{const v=zn[k].m,c=v<W.tmin?'b':v>W.tmax?'w':'g';return`<tr><td>${esc(t(ZN[k]))}</td><td>${n1(ST[k].m,0)} µm</td><td class="${c}">${n1(v,0)} µm</td></tr>`}).join('')}
+  <tr><td><b>${esc(t('k_ins'))}</b></td><td>${n1(ST.all.ins,0)}%</td><td><b>${n1(zn.all.ins,0)}%</b></td></tr></tbody></table></div>
+  <div class="bar"><button class="pri" id="bap">${esc(t('apply'))}</button></div></div></div>`});
+$('ot').addEventListener('click',e=>{if(e.target.id!=='bap'||!window._wq)return;G.forEach((g,i)=>{if(g.on)g.q=window._wq[i]});buildCtl();changed(1);e.target.disabled=true;e.target.textContent='✓'});
+
+/* ---------- presets & copy ---------- */
+const lsP=()=>{try{return JSON.parse(localStorage.getItem('pcwheelp')||'[]')}catch(e){return[]}};
+function renderP(){const L=lsP();$('pl').innerHTML=L.length?L.map((p,i)=>`<div class="bar" style="margin-top:6px"><span style="flex:1">${esc(p.name)}</span><button data-pl="${i}">${esc(t('load'))}</button><button data-pd="${i}">${esc(t('del'))}</button></div>`).join(''):`<p class="mut">${esc(t('noset'))}</p>`}
+$('ps').addEventListener('click',()=>{const name=$('pn').value.trim();if(!name)return;const L=lsP();L.unshift({name,W:{...W},G:G.map(g=>({...g}))});try{localStorage.setItem('pcwheelp',JSON.stringify(L.slice(0,30)))}catch(e){}$('pn').value='';renderP()});
+$('pl').addEventListener('click',e=>{const L=lsP(),i=e.target.dataset.pl,d=e.target.dataset.pd;if(i!=null){const p=L[+i];if(!p)return;Object.assign(W,WDEF,p.W);G=p.G.map((g,j)=>({...GDEF[j],...g}));buildCtl();changed(1)}
+ if(d!=null){L.splice(+d,1);try{localStorage.setItem('pcwheelp',JSON.stringify(L))}catch(err){}renderP()}});
+$('breset').addEventListener('click',()=>{W={...WDEF};G=GDEF.map(g=>({...g}));SEL=0;buildCtl();changed(1)});
+$('bcp').addEventListener('click',async()=>{const z=ST;const txt=`Wheel ${W.d}" · ${W.n} spoke · ${n1(W.dw,1)} s/gun\n`+G.map((g,i)=>`Gun ${i+1} ${g.on?'':'('+t('off')+') '}${g.mv?'MOVE '+n1(g.r1,1)+'–'+n1(g.r2,1):'FIX '+n1(g.r1,1)} cm · ${g.dir===0?t('d_0'):g.ta+'° '+(g.dir>0?'→CCW':'→CW')} · rad ${g.rad}° · ${g.dist} cm · ${g.q} g/min · ${g.rot<0?'CW':'CCW'} ${g.rpm} rpm`).join('\n')+'\n'+ZK.map(k=>`${t(ZN[k])} ${n1(z[k].m,0)} µm`).join(' · ')+`\n${t('k_ins')} ${n1(z.all.ins,0)}%`;
+ try{await navigator.clipboard.writeText(txt);$('bcp').textContent=t('copied')}catch(e){}setTimeout(()=>$('bcp').textContent=t('copy'),1500)});
+
+function navh(){const n=document.querySelector('.nav'),h=getComputedStyle(n).position==='sticky'?n.offsetHeight:0;$('ctl').style.top=$('ctl').style.top;document.querySelector('.lft').style.top=(innerWidth>900?h+8:0)+'px';$('ctl').style.top=(h+8)+'px';$('ctl').style.maxHeight=`calc(100dvh - ${h+20}px)`}
+addEventListener('resize',()=>{navh();drawSide()});
+buildCtl();recompute();legend();renderP();navh();requestAnimationFrame(loop);
+new ResizeObserver(()=>drawSide()).observe(document.body);
+}
+</script>
+</body>
+</html>
