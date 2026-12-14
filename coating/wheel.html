@@ -326,8 +326,9 @@ function drawSide(){const sv=$('sv');if(!sv)return;const g=G[SEL],R=Rr(),Wd=sv.c
  s+=`<polygon points="${X(W.rh)},${Y(0)} ${X(rwc)},${Y(W.dish)} ${X(rwc)},${Y(W.dish-W.tw)} ${X(W.rh)},${Y(-W.tw)}" fill="#6d779a"/>`;
  s+=`<rect x="${X(rwc)}" y="${Y(W.dish)}" width="${(R-rwc)*k}" height="${W.hh*k}" fill="#56607e"/><line x1="${X(rwc)}" y1="${Y(W.dish)}" x2="${X(rwc)}" y2="${Y(W.dish-W.hh)}" stroke="#e9edff" stroke-width="2"/>`;
  s+=`<line x1="${X(0)}" y1="${Y(zb+1)}" x2="${X(0)}" y2="${Y(zt)}" stroke="#2a3a7a" stroke-dasharray="4 4"/>`;
- const rts=g.mv?[g.r1,g.r2]:[g.r1];
- for(const rt of rts){const{A,d}=gunGeo(g,rt),Gp=[A[0]-Lv*d[0],A[1]-Lv*d[1],A[2]-Lv*d[2]],hs=Math.tan(g.spr*Math.PI/360),gx=X(Gp[0]),gy=Y(Gp[2]),pr=[d[0],d[2]],pl=Math.hypot(...pr)||1,ux=pr[0]/pl,uz=pr[1]/pl,L=Lv*1.15;
+ const rtNow=g.mv?g.r1+(g.r2-g.r1)*(0.5-0.5*Math.cos(VT*g.v/Math.max(.5,Math.abs(g.r2-g.r1))*Math.PI)):g.r1;
+ if(g.mv)for(const re of[g.r1,g.r2]){const{A,d}=gunGeo(g,re),Gq=[A[0]-Lv*d[0],A[2]-Lv*d[2]];s+=`<line x1="${X(Gq[0])}" y1="${Y(Gq[1])}" x2="${X(A[0])}" y2="${Y(A[2])}" stroke="${GC[SEL]}" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/><circle cx="${X(Gq[0])}" cy="${Y(Gq[1])}" r="4" fill="none" stroke="${GC[SEL]}" opacity=".5"/>`}
+ for(const rt of[rtNow]){const{A,d}=gunGeo(g,rt),Gp=[A[0]-Lv*d[0],A[1]-Lv*d[1],A[2]-Lv*d[2]],hs=Math.tan(g.spr*Math.PI/360),gx=X(Gp[0]),gy=Y(Gp[2]),pr=[d[0],d[2]],pl=Math.hypot(...pr)||1,ux=pr[0]/pl,uz=pr[1]/pl,L=Lv*1.15;
   const ex1=Gp[0]+L*(ux-uz*hs),ez1=Gp[2]+L*(uz+ux*hs),ex2=Gp[0]+L*(ux+uz*hs),ez2=Gp[2]+L*(uz-ux*hs);
   s+=`<polygon points="${gx},${gy} ${X(ex1)},${Y(ez1)} ${X(ex2)},${Y(ez2)}" fill="${GC[SEL]}" opacity=".22"/><line x1="${gx}" y1="${gy}" x2="${X(A[0])}" y2="${Y(A[2])}" stroke="${GC[SEL]}" stroke-width="2"/><circle cx="${gx}" cy="${gy}" r="6" fill="${GC[SEL]}" stroke="#0a1230" stroke-width="2"/>`}
  if(g.mv)s+=`<line x1="${X(g.r1)}" y1="${H-4}" x2="${X(g.r2)}" y2="${H-4}" stroke="${GC[SEL]}" stroke-width="3"/>`;
@@ -396,7 +397,8 @@ function draw(){const[Wd,H,dp]=fit(cv);cx.setTransform(dp,0,0,dp,0,0);cx.fillSty
   cx.font='700 14px "Red Hat Text",sans-serif';cx.fillText(`${dir<0?'CW':'CCW'} · ${g.rpm} rpm`,ox-40,oy-rr-8)}
  cx.fillStyle='#a9b3dc';cx.font='13px "Red Hat Text",sans-serif';
  $('stl').textContent=$('view').value!=='t'?`${t('v_gun')} ${+$('view').value+1}`:cur<A.length?`${t('station')} ${cur+1}/${A.length} · Gun ${A[cur]+1} · ${G[A[cur]].mv?'MOVE':'FIX'}`:t('done')}
-function loop(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;
+let lastSide=0;
+function loop(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;if(now-lastSide>80&&G[SEL]&&G[SEL].mv&&run){lastSide=now;drawSide()}
  if(run){const sp=+$('sp').value,A=act(),cur=Math.floor(ph);
   if($('view').value==='t'){if(cur<A.length){ph+=dt*sp/3;VT+=dt*sp;const g=G[A[cur]];th+=dt*sp*(g.rot<0?-1:1)*Math.min(g.rpm,45)/60*2*Math.PI}else{ph+=dt*sp/3;if(ph>A.length+1.2)restart()}}
   else{const g=G[+$('view').value];VT+=dt*sp;th+=dt*sp*(g.rot<0?-1:1)*Math.min(g.rpm,45)/60*2*Math.PI}}
