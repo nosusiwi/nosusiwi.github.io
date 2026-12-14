@@ -55,6 +55,11 @@ button.pri{background:var(--acc);color:#14183a;border-color:var(--acc);font-weig
 .kpi div{background:var(--pan2);border-radius:10px;padding:8px 10px}.kpi b{display:block;font:800 clamp(20px,2.4vw,28px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}.kpi span{font-size:13px;color:var(--mut)}
 .kpi .big b{color:var(--acc)}
 .leg{height:10px;border-radius:5px;margin-top:10px}.legl{position:relative;height:18px;font-size:13px;color:var(--mut)}.legl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+@media(min-width:901px){.main{height:calc(100dvh - var(--navh,56px) - 16px);min-height:520px;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+ .lft{position:static!important;display:flex;flex-direction:column;min-height:0;height:100%}
+ .lft .fig{flex:1 1 auto;aspect-ratio:auto;max-height:none;width:100%;min-height:240px}
+ .lft .zt{display:none}
+ #ctl{position:static!important;height:100%;max-height:none!important;overflow-y:auto}}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.lft{position:sticky;top:0;z-index:8;background:var(--bg);padding-bottom:6px;box-shadow:0 10px 14px -12px #000}#ctl{position:static;max-height:none;overflow:visible;margin-top:12px}.fig{max-height:28vh}.kpi{grid-template-columns:1fr 1fr;margin-top:6px}.kpi div:nth-child(n+3){display:none}.kpi b{font-size:18px}.zt{display:none}.legl{display:none}.leg{height:6px;margin-top:6px}.bar{margin-top:6px}.bar button,.bar select{min-height:38px}#stl{flex-basis:100%;margin-left:0!important}}
 </style>
 <main class="band"><div class="wrap">
@@ -476,7 +481,7 @@ $('breset').addEventListener('click',()=>{W={...WDEF};G=GDEF.map(g=>({...g}));SE
 $('bcp').addEventListener('click',async()=>{const z=ST;const txt=`Wheel ${W.d}" · ${W.n} spoke · ${n1(W.dw,1)} s/gun\n`+G.map((g,i)=>`Gun ${i+1} ${g.on?'':'('+t('off')+') '}${g.mv?'MOVE '+n1(g.r1,1)+'–'+n1(g.r2,1):'FIX '+n1(g.r1,1)} cm · ${g.dir===0?t('d_0'):g.ta+'° '+(g.dir>0?'→CCW':'→CW')} · rad ${g.rad}° · ${g.dist} cm · ${g.q} g/min · ${g.rot<0?'CW':'CCW'} ${g.rpm} rpm`).join('\n')+'\n'+ZK.map(k=>`${t(ZN[k])} ${n1(z[k].m,0)} µm`).join(' · ')+`\n${t('k_ins')} ${n1(z.all.ins,0)}%`;
  try{await navigator.clipboard.writeText(txt);$('bcp').textContent=t('copied')}catch(e){}setTimeout(()=>$('bcp').textContent=t('copy'),1500)});
 
-function navh(){const n=document.querySelector('.nav'),h=getComputedStyle(n).position==='sticky'?n.offsetHeight:0,wide=innerWidth>900;document.querySelector('.lft').style.top=(wide?h+8:0)+'px';$('ctl').style.top=wide?(h+8)+'px':'';$('ctl').style.maxHeight=wide?`calc(100dvh - ${h+20}px)`:''}
+function navh(){const n=document.querySelector('.nav'),h=getComputedStyle(n).position==='sticky'?n.offsetHeight:0;document.documentElement.style.setProperty('--navh',h+'px');document.querySelector('.lft').style.top='';$('ctl').style.top='';$('ctl').style.maxHeight=''}
 addEventListener('resize',()=>{navh();drawSide()});
 buildCtl();recompute();legend();renderP();buildSx();navh();requestAnimationFrame(loop);
 new ResizeObserver(()=>drawSide()).observe(document.body);
