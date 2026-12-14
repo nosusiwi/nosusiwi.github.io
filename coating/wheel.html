@@ -81,7 +81,7 @@ button.pri{background:var(--acc);color:#14183a;border-color:var(--acc);font-weig
   <section class="lft">
    <div class="fig" id="figw"><canvas id="wc" aria-label="Wheel"></canvas></div>
    <div class="bar"><button class="pri" id="bp" style="min-width:90px"></button><button id="br" data-t="restart"></button>
-    <select id="view" aria-label="View"></select><select id="sp" aria-label="Speed"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
+    <button id="bva"></button><select id="view" aria-label="View"></select><select id="sp" aria-label="Speed"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
     <span class="mut" id="stl" style="margin-left:auto;font-size:14px"></span></div>
    <div class="svw"><div class="svh"><b id="svt"></b><span class="mut" id="svs"></span></div><div class="sv"><svg id="sv"></svg></div><div class="gcz" id="gcz"></div></div>
    <div class="leg" id="leg"></div><div class="legl" id="legl"></div>
@@ -181,7 +181,7 @@ nav_home:['Beranda','Home'],nav_panel:['Simulasi panel','Panel simulation'],nav_
 title:['Simulasi gun wheel','Wheel gun simulation'],
 sub:['Atur posisi, sudut, gerakan dan debit tiap gun serta arah putar wheel di setiap stasiun. Animasi menunjukkan wheel melewati Gun 1 sampai Gun 6 dan ketebalan film (DFT) yang terbentuk di tiap zona.','Set each gun\'s position, angle, motion and flow, and the wheel rotation at each station. The animation shows the wheel passing Gun 1 to Gun 6 and the dry film thickness (DFT) built on each zone.'],
 copy:['Salin ringkasan','Copy summary'],copied:['Tersalin','Copied'],reset:['Reset ke mapping P3','Reset to P3 mapping'],restart:['Ulang','Restart'],play:['Putar','Play'],pause:['Jeda','Pause'],
-v_total:['Tampilan: total DFT','View: total DFT'],v_gun:['Cakupan Gun','Coverage of Gun'],
+v_total:['Animasi urutan stasiun','Station sequence animation'],v_all:['Semua gun · total DFT','All guns · total DFT'],b_all:['Tampilkan semua gun','Show all guns'],b_one:['Hanya Gun','Only Gun'],v_gun:['Cakupan Gun','Coverage of Gun'],
 station:['Stasiun','Station'],done:['Selesai, semua gun','Done, all guns'],
 k_ins:['luas dalam spek','area in spec'],k_min:['zona terendah','lowest zone'],k_cov:['CoV keseragaman','CoV uniformity'],k_pw:['powder per wheel','powder per wheel'],
 z_hub:['Hub','Hub'],z_spoke:['Spoke (muka)','Spoke (face)'],z_wkn:['Window kanan','Window right'],z_wkr:['Window kiri','Window left'],z_hh:['Handhole','Handhole'],z_fl:['Flensa','Flange'],
@@ -308,7 +308,7 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function stops(){const a=W.tmin/W.tgt,b=Math.min(1.5,W.tmax/W.tgt);return[[0,'#56607e'],[a*.5,'#3b4fd8'],[a,'#4fc1c6'],[1,'#9be08f'],[b,'#f7e463'],[1.6,'#e8452c']]}
 function col(v){const st=stops(),x=Math.max(0,Math.min(1.6,v/W.tgt));let k=0;while(k<st.length-2&&x>st[k+1][0])k++;const[p0,c0]=st[k],[p1,c1]=st[k+1],f=Math.max(0,Math.min(1,(x-p0)/(p1-p0||1))),A=hex(c0),B=hex(c1);return`rgb(${A.map((c,i)=>Math.round(c+(B[i]-c)*f)).join(',')})`}
 function colG(v,mx,g){const f=Math.max(0,Math.min(1,v/(mx||1))),A=[40,48,86],B=hex(GC[g]);return`rgb(${A.map((c,i)=>Math.round(c+(B[i]-c)*f)).join(',')})`}
-function legend(){const vw=$('view').value;if(vw==='t'){const st=stops();$('leg').style.background='linear-gradient(90deg,'+st.map(s=>s[1]+' '+(s[0]/1.6*100).toFixed(1)+'%').join(',')+')';
+function legend(){const vw=$('view').value;if(vw==='t'||vw==='a'){const st=stops();$('leg').style.background='linear-gradient(90deg,'+st.map(s=>s[1]+' '+(s[0]/1.6*100).toFixed(1)+'%').join(',')+')';
  $('legl').innerHTML=[[W.tmin,W.tmin/W.tgt],[W.tgt,1],[W.tmax,W.tmax/W.tgt]].map(([v,x])=>`<span style="left:${Math.min(96,x/1.6*100)}%">${v}</span>`).join('')+'<span style="left:4%">0 µm</span>'}
  else{const g=+vw;$('leg').style.background=`linear-gradient(90deg,rgb(40,48,86),${GC[g]})`;$('legl').innerHTML=`<span style="left:6%">0</span><span style="left:86%">${esc(t('g_gun'))} ${g+1} max</span>`}}
 
@@ -348,7 +348,7 @@ $('ctl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.c
 $('ctl').addEventListener('click',e=>{setTimeout(buildSx,0);if(e.target.id==='gadd'){const r=ROLES[G.length%ROLES.length];G.push(fixG(r));SEL=G.length-1;buildView();buildCtl();changed(1);return}
  if(e.target.id==='gdel'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=t('sure');return}G.splice(SEL,1);SEL=Math.max(0,SEL-1);buildView();buildCtl();changed(1);return}
  const b=e.target.closest('[data-tab]');if(!b)return;SEL=+b.dataset.tab;buildCtl();focusGun()});
-function focusGun(){$('view').value=String(SEL);legend();restart();drawSide();gunChips()}
+function focusGun(){if($('view').value!=='a')$('view').value=String(SEL);vaBtn();legend();restart();drawSide();gunChips()}
 
 /* ---------- side view ---------- */
 function drawSide(){const sv=$('sv');if(!sv)return;const g=G[SEL],R=Rr(),Wd=sv.clientWidth||320,H=sv.clientHeight||190;
@@ -398,7 +398,7 @@ const cv=$('wc'),cx=cv.getContext('2d');let run=true,last=0,ph=0,th=0,VT=0;
 function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}return[r.width,r.height,d]}
 const act=()=>G.map((g,i)=>i).filter(i=>G[i].on);
 function restart(){ph=0;VT=0}
-function shownD(){const vw=$('view').value,A=act();if(vw!=='t'){const g=+vw;return{D:M.map(m=>m[g]*G[g].q),g}}
+function shownD(){const vw=$('view').value,A=act();if(vw==='a')return{D:dft(G.map(g=>g.on?g.q:0))};if(vw!=='t'){const g=+vw;return{D:M.map(m=>m[g]*G[g].q),g}}
  const st=Math.floor(ph),f=ph-st,Q=G.map(()=>0);A.forEach((gi,i)=>{if(i<st)Q[gi]=G[gi].q;else if(i===st)Q[gi]=G[gi].q*f});return{D:dft(Q)}}
 function draw(){const[Wd,H,dp]=fit(cv);cx.setTransform(dp,0,0,dp,0,0);cx.fillStyle='#0a1230';cx.fillRect(0,0,Wd,H);if(!E.length)return;
  const R=Rr(),k=(Math.min(Wd,H)/2-34)/R,ox=Wd/2,oy=H/2,{D:Dv,g:only}=shownD(),N=W.n,rwc=Math.min(W.rw,R-1),bore=Math.min(W.rh*.5,R*.07);
@@ -418,26 +418,31 @@ function draw(){const[Wd,H,dp]=fit(cv);cx.setTransform(dp,0,0,dp,0,0);cx.fillSty
  cx.lineWidth=5;cx.strokeStyle=C(hh);for(let s=0;s<N;s++){const a0=s*2*Math.PI/N+(W.ws/2)/rwc,a1=(s+1)*2*Math.PI/N-(W.ws/2)/rwc;if(a1>a0){cx.beginPath();cx.arc(0,0,rwc*k-2.5,-a1,-a0);cx.stroke()}}
  cx.fillStyle='#0a1230';cx.beginPath();cx.arc(0,0,bore*k,0,7);cx.fill();cx.strokeStyle='#c9d1f5';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,R*k,0,7);cx.stroke();
  cx.restore();
- const A=act(),cur=Math.floor(ph),gi=$('view').value==='t'?(cur<A.length?A[cur]:null):+$('view').value;
- if(gi!=null){const g=G[gi],rt=g.mv?g.r1+(g.r2-g.r1)*(0.5-0.5*Math.cos(VT*g.v/Math.max(.5,Math.abs(g.r2-g.r1))*Math.PI)):g.r1,{A:Ap,d,Gp}=gunGeo(g,rt),sx=x=>ox+x*k,sy=y=>oy-y*k,s=g.dist*Math.tan(g.spr*Math.PI/360)*k;
-  const gr=cx.createRadialGradient(sx(Ap[0]),sy(Ap[1]),0,sx(Ap[0]),sy(Ap[1]),s);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(sx(Ap[0]),sy(Ap[1]),s,0,7);cx.fill();
+ const A=act(),cur=Math.floor(ph),vw=$('view').value,gi=vw==='a'?SEL:vw==='t'?(cur<A.length?A[cur]:null):+vw;
+ const gun=(gi,dim,lab)=>{const g=G[gi],rt=g.mv?g.r1+(g.r2-g.r1)*(0.5-0.5*Math.cos(VT*g.v/Math.max(.5,Math.abs(g.r2-g.r1))*Math.PI)):g.r1,{A:Ap,d,Gp}=gunGeo(g,rt),sx=x=>ox+x*k,sy=y=>oy-y*k,s=g.dist*Math.tan(g.spr*Math.PI/360)*k;
+  const gr=cx.createRadialGradient(sx(Ap[0]),sy(Ap[1]),0,sx(Ap[0]),sy(Ap[1]),s);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.globalAlpha=dim?.45:1;if(!dim){cx.fillStyle=gr;cx.beginPath();cx.arc(sx(Ap[0]),sy(Ap[1]),s,0,7);cx.fill()}
   cx.strokeStyle=GC[gi];cx.lineWidth=3;cx.beginPath();cx.moveTo(sx(Gp[0]),sy(Gp[1]));cx.lineTo(sx(Ap[0]),sy(Ap[1]));cx.stroke();
-  cx.fillStyle=GC[gi];cx.beginPath();cx.arc(sx(Gp[0]),sy(Gp[1]),8,0,7);cx.fill();cx.strokeStyle='#0a1230';cx.lineWidth=2;cx.stroke();
-  if(g.mv){cx.strokeStyle=GC[gi];cx.globalAlpha=.6;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(sx(g.r1),sy(0)+14);cx.lineTo(sx(g.r2),sy(0)+14);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}
+  cx.fillStyle=GC[gi];cx.beginPath();cx.arc(sx(Gp[0]),sy(Gp[1]),dim?7:9,0,7);cx.fill();cx.strokeStyle='#0a1230';cx.lineWidth=2;cx.stroke();
+  if(lab){cx.font='800 11px "Red Hat Text",sans-serif';cx.fillStyle='#0a1230';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(gi+1,sx(Gp[0]),sy(Gp[1])+.5);cx.textAlign='start';cx.textBaseline='alphabetic'}
+  if(g.mv){cx.strokeStyle=GC[gi];cx.globalAlpha=dim?.3:.6;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(sx(g.r1),sy(0)+14);cx.lineTo(sx(g.r2),sy(0)+14);cx.stroke();cx.setLineDash([])}cx.globalAlpha=1};
+ if(vw==='a')A.filter(i=>i!==SEL).forEach(i=>gun(i,1,1));
+ if(gi!=null&&(vw!=='a'||G[gi].on)){gun(gi,0,vw==='a');const g=G[gi];
   const rr=R*k+16,dir=g.rot;cx.strokeStyle='#e9edff';cx.lineWidth=2;cx.beginPath();cx.arc(ox,oy,rr,-2.4,-0.8);cx.stroke();const ea=dir<0?-0.8:-2.4,px=ox+rr*Math.cos(ea),py=oy+rr*Math.sin(ea),tg=dir<0?[-Math.sin(ea),Math.cos(ea)]:[Math.sin(ea),-Math.cos(ea)];
   cx.fillStyle='#e9edff';cx.beginPath();cx.moveTo(px+tg[0]*10,py+tg[1]*10);cx.lineTo(px-tg[1]*6,py+tg[0]*6);cx.lineTo(px+tg[1]*6,py-tg[0]*6);cx.fill();
-  cx.font='700 14px "Red Hat Text",sans-serif';cx.fillText(`${dir<0?'CW':'CCW'} · ${g.rpm} rpm`,ox-40,oy-rr-8)}
+  cx.font='700 14px "Red Hat Text",sans-serif';cx.fillText(`${vw==='a'?'Gun '+(gi+1)+' · ':''}${dir<0?'CW':'CCW'} · ${g.rpm} rpm`,ox-(vw==='a'?62:40),oy-rr-8)}
  cx.fillStyle='#a9b3dc';cx.font='13px "Red Hat Text",sans-serif';
- $('stl').textContent=$('view').value!=='t'?`${t('v_gun')} ${+$('view').value+1}`:cur<A.length?`${t('station')} ${cur+1}/${A.length} · Gun ${A[cur]+1} · ${G[A[cur]].mv?'MOVE':'FIX'}`:t('done')}
+ $('stl').textContent=vw==='a'?`${t('v_all')} · ${A.length} gun`:vw!=='t'?`${t('v_gun')} ${+vw+1}`:cur<A.length?`${t('station')} ${cur+1}/${A.length} · Gun ${A[cur]+1} · ${G[A[cur]].mv?'MOVE':'FIX'}`:t('done')}
 let lastSide=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;if(now-lastSide>80&&G[SEL]&&G[SEL].mv&&run){lastSide=now;drawSide()}
  if(run){const sp=+$('sp').value,A=act(),cur=Math.floor(ph);
   if($('view').value==='t'){if(cur<A.length){ph+=dt*sp/3;VT+=dt*sp;const g=G[A[cur]];th+=dt*sp*(g.rot<0?-1:1)*Math.min(g.rpm,45)/60*2*Math.PI}else{ph+=dt*sp/3;if(ph>A.length+1.2)restart()}}
-  else{const g=G[+$('view').value];VT+=dt*sp;th+=dt*sp*(g.rot<0?-1:1)*Math.min(g.rpm,45)/60*2*Math.PI}}
+  else{const v=$('view').value,g=G[v==='a'?SEL:+v];VT+=dt*sp;th+=dt*sp*(g.rot<0?-1:1)*Math.min(g.rpm,45)/60*2*Math.PI}}
  draw();requestAnimationFrame(loop)}
-function buildView(){const v=$('view').value;$('view').innerHTML=`<option value="t">${esc(t('v_total'))}</option>`+G.map((g,i)=>`<option value="${i}">${esc(t('v_gun'))} ${i+1}</option>`).join('');$('view').value=(v&&(v==='t'||+v<G.length))?v:'t'}
+function buildView(){const v=$('view').value;$('view').innerHTML=G.map((g,i)=>`<option value="${i}">${esc(t('v_gun'))} ${i+1}</option>`).join('')+`<option value="a">${esc(t('v_all'))}</option><option value="t">${esc(t('v_total'))}</option>`;$('view').value=(v&&(v==='t'||v==='a'||+v<G.length))?v:String(Math.min(SEL,G.length-1));vaBtn()}
+function vaBtn(){const b=$('bva');if(!b)return;const v=$('view').value;b.textContent=v==='a'||v==='t'?`${t('b_one')} ${SEL+1}`:t('b_all');b.classList.toggle('pri',v==='a')}
+$('bva').addEventListener('click',()=>{const v=$('view').value;$('view').value=v==='a'||v==='t'?String(SEL):'a';vaBtn();legend();restart()});
 buildView();
-$('view').addEventListener('change',()=>{const v=$('view').value;if(v!=='t'){SEL=+v;buildCtl();drawSide();gunChips()}legend();restart()});
+$('view').addEventListener('change',()=>{const v=$('view').value;vaBtn();if(v!=='t'&&v!=='a'){SEL=+v;buildCtl();drawSide();gunChips()}legend();restart()});
 $('bp').textContent=t('pause');$('bp').addEventListener('click',()=>{run=!run;$('bp').textContent=run?t('pause'):t('play')});
 $('br').addEventListener('click',()=>{restart();run=true;$('bp').textContent=t('pause')});
 
@@ -559,7 +564,7 @@ $('bpr').addEventListener('click',()=>{const old=$('rpt');if(old)old.remove();co
  const r=document.createElement('div');r.id='rpt';
  r.innerHTML=`<div class="pg"><h1>${esc(t('rp_title'))}</h1><div class="rm">${esc(dstr)} · Wheel ${W.d}" · ${W.n} spoke · ${A.length} ${esc(t('rp_guns'))} · nosusiwi.github.io/coating/wheel.html</div>
   <div class="k4"><div><b>${n1(z.all.ins,0)}%</b>${esc(t('k_ins'))}</div><div><b>${n1(z[low].m,0)} µm</b>${esc(t('k_min'))} · ${esc(t(ZN[low]))}</div><div><b>${n1(z.all.cov,1)}%</b>${esc(t('k_cov'))}</div><div><b>${n1(pw,0)} g</b>${esc(t('k_pw'))}</div></div>
-  <div class="r2"><div class="im"><img src="${snapWheel('t')}" alt=""></div><div><h2 style="margin-top:0">${esc(t('zones_h'))} (µm) · ${esc(t('p_tgt'))} ${W.tgt} (${W.tmin}–${W.tmax})</h2>
+  <div class="r2"><div class="im"><img src="${snapWheel('a')}" alt=""></div><div><h2 style="margin-top:0">${esc(t('zones_h'))} (µm) · ${esc(t('p_tgt'))} ${W.tgt} (${W.tmin}–${W.tmax})</h2>
   <table><thead><tr><th>${esc(t('zone'))}</th><th>${esc(t('avg'))}</th><th>${esc(t('mn'))}</th><th>${esc(t('mx'))}</th><th>${esc(t('spec'))}</th>${G.map((g,i)=>`<th>G${i+1}</th>`).join('')}</tr></thead><tbody>${zrows}</tbody></table>
   <h2>${esc(t('diag_h'))}</h2><ul>${dg}</ul></div></div></div>
   <div class="pg"><h1>${esc(t('rp_map'))}</h1><div class="rm">${esc(t('zones_note'))}</div><div class="gg" style="margin-top:6px">${cards}</div></div>
